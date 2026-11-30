@@ -212,20 +212,7 @@ class RuleBasedReflectionEngine implements ReflectionEngine {
   double monthToDateSpend(
     List<PurchaseConsideration> history,
     SpendingCategory category,
-  ) {
-    final now = _clock();
-    var total = 0.0;
-    for (final c in history) {
-      if (c.isBought &&
-          c.category == category &&
-          c.price != null &&
-          c.createdAt.year == now.year &&
-          c.createdAt.month == now.month) {
-        total += c.price!;
-      }
-    }
-    return total;
-  }
+  ) => history.totalInMonth(_clock(), category: category);
 
   String Function(double) _money(UserProfile profile) =>
       (amount) => formatMoney(amount, currencyCode: profile.currencyCode);

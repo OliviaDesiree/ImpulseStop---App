@@ -63,7 +63,6 @@ linter:
     sort_child_properties_last: true
     sort_constructors_first: true
     type_annotate_public_apis: true
-    unnecessary_await_in_return: true
     unnecessary_breaks: true
     unnecessary_lambdas: true
     unnecessary_parenthesis: true

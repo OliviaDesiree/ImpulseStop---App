@@ -30,7 +30,7 @@ void main() {
 
   PurchaseConsideration item({
     String? name = 'Denim jacket',
-    double? price = 60,
+    double? price = 48,
     String? merchant = 'shop.example',
     SpendingCategory? category = SpendingCategory.fashion,
   }) => PurchaseConsideration(

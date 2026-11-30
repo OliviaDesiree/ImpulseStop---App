@@ -37,17 +37,65 @@ final siteRuleRepositoryProvider = Provider<SiteRuleRepository>((ref) {
   return repo;
 });
 
-/// Reactive views on the repositories, shared by features that only read.
-final profileStreamProvider = StreamProvider<UserProfile?>(
-  (ref) => ref.watch(profileRepositoryProvider).watch(),
+/// Live, read-only views on the repositories.
+///
+/// They start from the repository's synchronous cache (no loading flash)
+/// and follow its change stream. Features derive their own state from
+/// these; nothing here is mutable app state.
+abstract class _RepositoryView<T> extends Notifier<T> {
+  T currentValue();
+
+  Stream<T> changes();
+
+  @override
+  T build() {
+    final subscription = changes().listen((value) => state = value);
+    ref.onDispose(subscription.cancel);
+    return currentValue();
+  }
+}
+
+class _ProfileView extends _RepositoryView<UserProfile?> {
+  @override
+  UserProfile? currentValue() => ref.watch(profileRepositoryProvider).current;
+
+  @override
+  Stream<UserProfile?> changes() =>
+      ref.watch(profileRepositoryProvider).watch();
+}
+
+class _HistoryView extends _RepositoryView<List<PurchaseConsideration>> {
+  @override
+  List<PurchaseConsideration> currentValue() =>
+      ref.watch(reflectionHistoryRepositoryProvider).all;
+
+  @override
+  Stream<List<PurchaseConsideration>> changes() =>
+      ref.watch(reflectionHistoryRepositoryProvider).watch();
+}
+
+class _SiteRulesView extends _RepositoryView<List<SiteRule>> {
+  @override
+  List<SiteRule> currentValue() => ref.watch(siteRuleRepositoryProvider).all;
+
+  @override
+  Stream<List<SiteRule>> changes() =>
+      ref.watch(siteRuleRepositoryProvider).watch();
+}
+
+/// The stored profile, or `null` before onboarding.
+final profileProvider = NotifierProvider<_ProfileView, UserProfile?>(
+  _ProfileView.new,
 );
 
-final historyStreamProvider = StreamProvider<List<PurchaseConsideration>>(
-  (ref) => ref.watch(reflectionHistoryRepositoryProvider).watch(),
-);
+/// All reflections, newest first.
+final historyProvider =
+    NotifierProvider<_HistoryView, List<PurchaseConsideration>>(
+      _HistoryView.new,
+    );
 
-final siteRulesStreamProvider = StreamProvider<List<SiteRule>>(
-  (ref) => ref.watch(siteRuleRepositoryProvider).watch(),
+final siteRulesProvider = NotifierProvider<_SiteRulesView, List<SiteRule>>(
+  _SiteRulesView.new,
 );
 
 /// Cross-repository operations: loading a demo persona and wiping all data.

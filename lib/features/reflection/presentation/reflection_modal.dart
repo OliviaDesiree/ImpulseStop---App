@@ -5,8 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:impulse_stop/core/layout/breakpoints.dart';
 import 'package:impulse_stop/core/router/app_routes.dart';
 import 'package:impulse_stop/core/widgets/visuals.dart';
+import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/reflection_outcome.dart';
 import 'package:impulse_stop/features/reflection/application/reflection_flow_controller.dart';
+import 'package:impulse_stop/features/reflection/presentation/commitment_override_dialog.dart';
+import 'package:impulse_stop/services/purchase_trigger/purchase_trigger_providers.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,13 +22,13 @@ class ReflectionModalPage extends Page<void> {
 
   @override
   Route<void> createRoute(BuildContext context) => DialogRoute<void>(
-    context: context,
-    settings: this,
-    // Tapping outside is allowed: leaving is always fine, and is recorded
-    // as "decide later". The user is never trapped in the flow.
-    barrierLabel: 'Close and decide later',
-    builder: (_) => ReflectionDialog(triggerId: triggerId),
-  );
+        context: context,
+        settings: this,
+        // Tapping outside is allowed: leaving is always fine, and is recorded
+        // as "decide later". The user is never trapped in the flow.
+        barrierLabel: 'Close and decide later',
+        builder: (_) => ReflectionDialog(triggerId: triggerId),
+      );
 }
 
 /// Full-screen on compact widths, a centred card on wider screens.
@@ -37,7 +40,10 @@ class ReflectionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final flow = ReflectionFlowView(triggerId: triggerId);
-    if (Breakpoints.isCompact(context)) return Dialog.fullscreen(child: flow);
+    if (Breakpoints.isCompact(context)) {
+      return Dialog.fullscreen(child: flow);
+    }
+
     return Dialog(
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
@@ -119,8 +125,40 @@ class ReflectionFlowView extends ConsumerWidget {
                             state: state,
                             controller: controller,
                             onOutcome: (outcome) {
-                              unawaited(controller.finish(outcome));
-                              _close(context);
+                              unawaited(() async {
+                                if (outcome == ReflectionOutcome.bought) {
+                                  final profile = ref.read(profileProvider);
+                                  final trigger = ref
+                                      .read(purchaseTriggerHubProvider)
+                                      .find(triggerId);
+
+                                  if (profile != null && trigger != null) {
+                                    final violation = evaluateCommitment(
+                                      trigger: trigger,
+                                      profile: profile,
+                                      history: ref.read(historyProvider),
+                                    );
+
+                                    if (violation != null) {
+                                      final confirmed =
+                                          await confirmCommitmentOverride(
+                                        context,
+                                        violation,
+                                      );
+
+                                      if (!confirmed) {
+                                        return;
+                                      }
+                                    }
+                                  }
+                                }
+
+                                await controller.finish(outcome);
+
+                                if (context.mounted) {
+                                  _close(context);
+                                }
+                              }());
                             },
                           ),
                         ),
@@ -159,12 +197,15 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: 48),
-    child: Column(
-      spacing: 16,
-      children: [CircularProgressIndicator(), Text('Taking a breath…')],
-    ),
-  );
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Column(
+          spacing: 16,
+          children: [
+            CircularProgressIndicator(),
+            Text('Taking a breath…'),
+          ],
+        ),
+      );
 }
 
 /// Renders any [ReflectionStep] generically. Adding a new step *type*
@@ -186,6 +227,7 @@ class _StepView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final text = theme.textTheme;
+
     final header = Row(
       spacing: 12,
       children: [
@@ -205,15 +247,15 @@ class _StepView extends StatelessWidget {
         header,
         ...switch (step) {
           InsightStep(:final highlight, :final message) => [
-            if (highlight != null)
-              Text(
-                highlight,
-                style: text.displaySmall?.copyWith(
-                  color: theme.colorScheme.primary,
+              if (highlight != null)
+                Text(
+                  highlight,
+                  style: text.displaySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
-              ),
-            Text(message, style: text.bodyLarge),
-          ],
+              Text(message, style: text.bodyLarge),
+            ],
           PromptStep(
             :final id,
             :final question,
@@ -246,17 +288,17 @@ class _StepView extends StatelessWidget {
                 ),
             ],
           final OutcomeStep outcome => [
-            Text(outcome.message, style: text.bodyLarge),
-            // All three options get identical styling: none is "the right
-            // one".
-            for (final option in outcome.options)
-              FilledButton.tonalIcon(
-                key: Key('outcome-${option.name}'),
-                onPressed: () => onOutcome(option),
-                icon: Icon(option.icon),
-                label: Text(option.label),
-              ),
-          ],
+              Text(outcome.message, style: text.bodyLarge),
+              // All three options get identical styling: none is "the right
+              // one".
+              for (final option in outcome.options)
+                FilledButton.tonalIcon(
+                  key: Key('outcome-${option.name}'),
+                  onPressed: () => onOutcome(option),
+                  icon: Icon(option.icon),
+                  label: Text(option.label),
+                ),
+            ],
         },
       ],
     );

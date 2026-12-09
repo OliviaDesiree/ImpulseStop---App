@@ -1,6 +1,9 @@
 import 'package:impulse_stop/data/models/models.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:impulse_stop/data/data_providers.dart';
+import 'package:impulse_stop/features/home/checkout/commitment_dialog.dart';
+import 'package:impulse_stop/services/commitments/commitment_policy.dart';
 
 /// Presentation-only mappings from domain enums to icons, kept out of the
 /// models so the data layer stays UI-free.

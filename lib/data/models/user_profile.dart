@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:impulse_stop/data/models/goal.dart';
 import 'package:impulse_stop/data/models/spending_category.dart';
 
-/// Everything the user told us during onboarding. Stored on-device only.
 @immutable
 class UserProfile {
   const UserProfile({
@@ -15,6 +14,8 @@ class UserProfile {
     required this.goals,
     this.age,
     this.currencyCode = 'EUR',
+    this.commitmentMonthlyCap = 0,
+    this.commitmentNoBuyWeekends = false,
   });
 
   factory UserProfile.fromJson(Map<String, Object?> json) => UserProfile(
@@ -32,32 +33,28 @@ class UserProfile {
         Goal.fromJson(goal! as Map<String, Object?>),
     ],
     currencyCode: json['currencyCode'] as String? ?? 'EUR',
+    commitmentMonthlyCap:
+        (json['commitmentMonthlyCap'] as num?)?.toDouble() ?? 0,
+    commitmentNoBuyWeekends:
+        json['commitmentNoBuyWeekends'] as bool? ?? false,
   );
 
   final String name;
   final int? age;
-
-  /// Net monthly income. Entered with a slider, never a typed number.
   final double monthlyIncome;
-
-  /// What the user wants to allow themselves for discretionary spending.
   final double monthlyBudget;
-
-  /// Used for "this costs N hours of work". `0` means "not applicable"
-  /// (e.g. retired, or prefers not to say); the reflection engine then
-  /// falls back to framing cost as a share of the monthly budget.
   final double hourlyWage;
-
-  /// Categories ordered from "where most of my money goes" downwards.
   final List<SpendingCategory> categoryRanking;
-
-  /// Savings goals, most important first.
   final List<Goal> goals;
-
   final String currencyCode;
 
-  Goal? get topGoal => goals.isEmpty ? null : goals.first;
+  /// 0 means that the commitment is disabled.
+  final double commitmentMonthlyCap;
 
+  /// Pause discretionary purchases during weekends.
+  final bool commitmentNoBuyWeekends;
+
+  Goal? get topGoal => goals.isEmpty ? null : goals.first;
   bool get hasHourlyWage => hourlyWage > 0;
 
   UserProfile copyWith({
@@ -69,6 +66,8 @@ class UserProfile {
     List<SpendingCategory>? categoryRanking,
     List<Goal>? goals,
     String? currencyCode,
+    double? commitmentMonthlyCap,
+    bool? commitmentNoBuyWeekends,
   }) => UserProfile(
     name: name ?? this.name,
     age: age ?? this.age,
@@ -78,6 +77,10 @@ class UserProfile {
     categoryRanking: categoryRanking ?? this.categoryRanking,
     goals: goals ?? this.goals,
     currencyCode: currencyCode ?? this.currencyCode,
+    commitmentMonthlyCap:
+        commitmentMonthlyCap ?? this.commitmentMonthlyCap,
+    commitmentNoBuyWeekends:
+        commitmentNoBuyWeekends ?? this.commitmentNoBuyWeekends,
   );
 
   Map<String, Object?> toJson() => {
@@ -89,6 +92,8 @@ class UserProfile {
     'categoryRanking': [for (final c in categoryRanking) c.name],
     'goals': [for (final g in goals) g.toJson()],
     'currencyCode': currencyCode,
+    'commitmentMonthlyCap': commitmentMonthlyCap,
+    'commitmentNoBuyWeekends': commitmentNoBuyWeekends,
   };
 
   @override
@@ -101,7 +106,9 @@ class UserProfile {
       other.hourlyWage == hourlyWage &&
       listEquals(other.categoryRanking, categoryRanking) &&
       listEquals(other.goals, goals) &&
-      other.currencyCode == currencyCode;
+      other.currencyCode == currencyCode &&
+      other.commitmentMonthlyCap == commitmentMonthlyCap &&
+      other.commitmentNoBuyWeekends == commitmentNoBuyWeekends;
 
   @override
   int get hashCode => Object.hash(
@@ -113,5 +120,7 @@ class UserProfile {
     Object.hashAll(categoryRanking),
     Object.hashAll(goals),
     currencyCode,
+    commitmentMonthlyCap,
+    commitmentNoBuyWeekends,
   );
 }

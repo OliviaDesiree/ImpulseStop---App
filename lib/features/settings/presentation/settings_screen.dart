@@ -22,7 +22,9 @@ class SettingsScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
     final rules = ref.watch(siteRulesProvider);
     final actions = ref.read(settingsActionsProvider);
+
     if (profile == null) return const SizedBox.shrink();
+
     String money(double v) =>
         formatMoney(v, currencyCode: profile.currencyCode);
 
@@ -51,6 +53,7 @@ class SettingsScreen extends ConsumerWidget {
                             title: 'Name',
                             initial: profile.name,
                           );
+
                           if (name != null && name.isNotEmpty) {
                             await actions.updateProfile(
                               (p) => p.copyWith(name: name),
@@ -71,11 +74,13 @@ class SettingsScreen extends ConsumerWidget {
                             divisions: 160,
                             format: money,
                           );
+
                           if (v != null) {
                             await actions.updateProfile(
                               (p) => p.copyWith(
                                 monthlyIncome: v,
-                                monthlyBudget: p.monthlyBudget.clamp(0, v),
+                                monthlyBudget:
+                                    p.monthlyBudget.clamp(0, v),
                               ),
                             );
                           }
@@ -95,6 +100,7 @@ class SettingsScreen extends ConsumerWidget {
                                 : 50,
                             format: money,
                           );
+
                           if (v != null) {
                             await actions.updateProfile(
                               (p) => p.copyWith(monthlyBudget: v),
@@ -115,9 +121,11 @@ class SettingsScreen extends ConsumerWidget {
                             initial: profile.hourlyWage,
                             max: 80,
                             divisions: 160,
-                            format: (v) =>
-                                v == 0 ? 'Not applicable' : '${money(v)}/h',
+                            format: (v) => v == 0
+                                ? 'Not applicable'
+                                : '${money(v)}/h',
                           );
+
                           if (v != null) {
                             await actions.updateProfile(
                               (p) => p.copyWith(hourlyWage: v),
@@ -137,6 +145,7 @@ class SettingsScreen extends ConsumerWidget {
                             context,
                             profile.categoryRanking,
                           );
+
                           if (r != null) {
                             await actions.updateProfile(
                               (p) => p.copyWith(categoryRanking: r),
@@ -147,21 +156,29 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+
                 SectionCard(
                   title: 'Savings goals',
                   trailing: IconButton(
                     tooltip: 'Add goal',
                     icon: const Icon(Icons.add),
                     onPressed: () async {
-                      final goal = await editGoal(context, format: money);
-                      if (goal != null) await actions.saveGoal(goal);
+                      final goal = await editGoal(
+                        context,
+                        format: money,
+                      );
+
+                      if (goal != null) {
+                        await actions.saveGoal(goal);
+                      }
                     },
                   ),
                   child: profile.goals.isEmpty
                       ? const Text('No goals yet.')
                       : Column(
                           children: [
-                            for (final (i, goal) in profile.goals.indexed)
+                            for (final (i, goal)
+                                in profile.goals.indexed)
                               _GoalTile(
                                 goal: goal,
                                 isTop: i == 0,
@@ -171,6 +188,61 @@ class SettingsScreen extends ConsumerWidget {
                           ],
                         ),
                 ),
+
+                // Commitment rules
+                SectionCard(
+                  title: 'Commitment rules',
+                  child: Column(
+                    children: [
+                      _Tile(
+                        icon: Icons.account_balance_wallet_outlined,
+                        title: 'Monthly spending cap',
+                        value: profile.commitmentMonthlyCap <= 0
+                            ? 'Off'
+                            : money(profile.commitmentMonthlyCap),
+                        onTap: () async {
+                          final cap = await editAmount(
+                            context,
+                            title: 'Monthly spending cap',
+                            initial: profile.commitmentMonthlyCap,
+                            max: 8000,
+                            divisions: 160,
+                            format: (v) =>
+                                v == 0 ? 'Off' : money(v),
+                          );
+
+                          if (cap != null) {
+                            await actions.updateProfile(
+                              (p) => p.copyWith(
+                                commitmentMonthlyCap: cap,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        secondary: const Icon(Icons.weekend_outlined),
+                        title: const Text('No-buy weekends'),
+                        subtitle: const Text(
+                          'Pause before making purchases on Saturdays '
+                          'and Sundays.',
+                        ),
+                        value: profile.commitmentNoBuyWeekends,
+                        onChanged: (value) {
+                          unawaited(
+                            actions.updateProfile(
+                              (p) => p.copyWith(
+                                commitmentNoBuyWeekends: value,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
                 SectionCard(
                   title: 'Websites',
                   child: _Tile(
@@ -179,9 +251,12 @@ class SettingsScreen extends ConsumerWidget {
                     value:
                         '${rules.where((r) => r.type == SiteRuleType.whitelist).length} never interrupted, '
                         '${rules.where((r) => r.type == SiteRuleType.blacklist).length} always paused',
-                    onTap: () => context.goTo(const SiteRulesRoute()),
+                    onTap: () => context.goTo(
+                      const SiteRulesRoute(),
+                    ),
                   ),
                 ),
+
                 SectionCard(
                   title: 'Demo personas',
                   child: Column(
@@ -200,12 +275,16 @@ class SettingsScreen extends ConsumerWidget {
                                   'site rules on this device.',
                               confirmLabel: 'Load persona',
                             );
-                            if (ok) await actions.loadPersona(persona);
+
+                            if (ok) {
+                              await actions.loadPersona(persona);
+                            }
                           },
                         ),
                     ],
                   ),
                 ),
+
                 SectionCard(
                   title: 'Your data',
                   child: Column(
@@ -230,7 +309,10 @@ class SettingsScreen extends ConsumerWidget {
                                 'Your profile and goals stay.',
                             confirmLabel: 'Clear history',
                           );
-                          if (ok) await actions.clearHistory();
+
+                          if (ok) {
+                            await actions.clearHistory();
+                          }
                         },
                       ),
                       OutlinedButton.icon(
@@ -247,7 +329,10 @@ class SettingsScreen extends ConsumerWidget {
                                 'start again from onboarding.',
                             confirmLabel: 'Delete everything',
                           );
-                          if (ok) await actions.deleteEverything();
+
+                          if (ok) {
+                            await actions.deleteEverything();
+                          }
                         },
                       ),
                     ],
@@ -277,13 +362,17 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(icon),
-    title: Text(title),
-    subtitle: Text(value, maxLines: 2, overflow: TextOverflow.ellipsis),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: onTap,
-  );
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(
+          value,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      );
 }
 
 enum _GoalAction { edit, top, delete }
@@ -303,39 +392,52 @@ class _GoalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(isTop ? Icons.flag : Icons.flag_outlined),
-    title: Text(goal.title),
-    subtitle: Text(
-      '${money(goal.savedAmount)} of ${money(goal.targetAmount)}'
-      '${isTop ? ' · top goal' : ''}',
-    ),
-    trailing: PopupMenuButton<_GoalAction>(
-      tooltip: 'Goal options',
-      onSelected: (action) async {
-        switch (action) {
-          case _GoalAction.edit:
-            final updated = await editGoal(
-              context,
-              format: money,
-              initial: goal,
-            );
-            if (updated != null) await actions.saveGoal(updated);
-          case _GoalAction.top:
-            await actions.makeTopGoal(goal.id);
-          case _GoalAction.delete:
-            unawaited(actions.deleteGoal(goal.id));
-        }
-      },
-      itemBuilder: (_) => [
-        const PopupMenuItem(value: _GoalAction.edit, child: Text('Edit')),
-        if (!isTop)
-          const PopupMenuItem(
-            value: _GoalAction.top,
-            child: Text('Make top goal'),
-          ),
-        const PopupMenuItem(value: _GoalAction.delete, child: Text('Delete')),
-      ],
-    ),
-  );
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(
+          isTop ? Icons.flag : Icons.flag_outlined,
+        ),
+        title: Text(goal.title),
+        subtitle: Text(
+          '${money(goal.savedAmount)} of ${money(goal.targetAmount)}'
+          '${isTop ? ' · top goal' : ''}',
+        ),
+        trailing: PopupMenuButton<_GoalAction>(
+          tooltip: 'Goal options',
+          onSelected: (action) async {
+            switch (action) {
+              case _GoalAction.edit:
+                final updated = await editGoal(
+                  context,
+                  format: money,
+                  initial: goal,
+                );
+
+                if (updated != null) {
+                  await actions.saveGoal(updated);
+                }
+
+              case _GoalAction.top:
+                await actions.makeTopGoal(goal.id);
+
+              case _GoalAction.delete:
+                unawaited(actions.deleteGoal(goal.id));
+            }
+          },
+          itemBuilder: (_) => [
+            const PopupMenuItem(
+              value: _GoalAction.edit,
+              child: Text('Edit'),
+            ),
+            if (!isTop)
+              const PopupMenuItem(
+                value: _GoalAction.top,
+                child: Text('Make top goal'),
+              ),
+            const PopupMenuItem(
+              value: _GoalAction.delete,
+              child: Text('Delete'),
+            ),
+          ],
+        ),
+      );
 }

@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:impulse_stop/data/models/purchase_consideration.dart';
 import 'package:impulse_stop/data/models/reflection_outcome.dart';
+import 'package:impulse_stop/data/models/spending_category.dart';
 import 'package:impulse_stop/data/models/user_profile.dart';
 import 'package:impulse_stop/services/commitments/commitment_policy.dart';
 import 'package:impulse_stop/services/purchase_trigger/purchase_trigger.dart';
@@ -25,7 +26,7 @@ class FakeTrigger implements PurchaseTrigger {
   String? get merchant => 'shop.example';
 
   @override
-  get categoryHint => null;
+  SpendingCategory? get categoryHint => null;
 }
 
 UserProfile makeProfile({

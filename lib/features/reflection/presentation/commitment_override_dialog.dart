@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:impulse_stop/services/commitments/commitment_policy.dart';
+import 'package:impulse_stop/services/commitments/commitment_evaluator.dart';
 
 Future<bool> confirmCommitmentOverride(
   BuildContext context,

@@ -9,6 +9,7 @@ import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/reflection_outcome.dart';
 import 'package:impulse_stop/features/reflection/application/reflection_flow_controller.dart';
 import 'package:impulse_stop/features/reflection/presentation/commitment_override_dialog.dart';
+import 'package:impulse_stop/services/commitments/commitment_evaluator.dart';
 import 'package:impulse_stop/services/purchase_trigger/purchase_trigger_providers.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
 import 'package:material_ui/material_ui.dart';

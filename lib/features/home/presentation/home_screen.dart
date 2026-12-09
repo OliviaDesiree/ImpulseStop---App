@@ -1,3 +1,4 @@
+import 'saving_pig_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:impulse_stop/core/format/money.dart';
 import 'package:impulse_stop/core/layout/breakpoints.dart';
@@ -35,15 +36,13 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 // TODO(design): animated Saving Pig that fills up with the
                 // amounts the user chose to let go of this month.
-                PlaceholderSlot(
+                
+                SavingPigWidget(
                   key: const Key('saving-pig-slot'),
-                  icon: Icons.savings_outlined,
-                  color: AppPalette.peach,
-                  minHeight: 160,
-                  label:
-                      'Saving Pig\n'
-                      '${money(summary.letGoThisMonth)} let go this month',
+                  amount: summary.letGoThisMonth,
+                  money: money,
                 ),
+                
                 SectionCard(
                   title: 'Recent reflections',
                   trailing: TextButton(

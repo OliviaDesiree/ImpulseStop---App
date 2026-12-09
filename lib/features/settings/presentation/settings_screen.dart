@@ -208,7 +208,7 @@ class SettingsScreen extends ConsumerWidget {
                             max: 5000,
                             divisions: 160,
                             format: (v) =>
-                                v == 0 ? 'Off' : money(v),
+                                v == 0 ? 'Off' : money(v.roundToDouble()),
                           );
 
                           if (cap != null) {

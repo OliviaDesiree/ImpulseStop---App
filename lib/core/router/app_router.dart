@@ -10,6 +10,7 @@ import 'package:impulse_stop/features/history/presentation/history_screen.dart';
 import 'package:impulse_stop/features/home/checkout/simulated_checkout_screen.dart';
 import 'package:impulse_stop/features/home/presentation/home_screen.dart';
 import 'package:impulse_stop/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:impulse_stop/features/reflection/presentation/incoming_handoff_screen.dart';
 import 'package:impulse_stop/features/reflection/presentation/reflection_modal.dart';
 import 'package:impulse_stop/features/settings/presentation/settings_screen.dart';
 import 'package:impulse_stop/features/settings/presentation/site_rules_screen.dart';
@@ -27,6 +28,7 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 ///   /settings                    SettingsRoute   │
 ///   /settings/sites              SiteRulesRoute  ┘
 ///   /reflect/:triggerId          ReflectionRoute (modal, root navigator)
+///   /incoming?item&price&...     IncomingHandoffRoute (browser extension)
 ///
 /// Onboarding gate: until a profile exists every location redirects to
 /// /onboarding; once it exists /onboarding redirects home. The router
@@ -105,6 +107,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        name: IncomingHandoffRoute.routeName,
+        path: IncomingHandoffRoute.path,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => IncomingHandoffScreen(
+          handoff: IncomingHandoffRoute.fromState(state),
+        ),
       ),
       GoRoute(
         name: ReflectionRoute.routeName,

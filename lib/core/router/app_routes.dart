@@ -128,6 +128,83 @@ final class ReflectionRoute extends AppRoute {
   Map<String, String> get pathParameters => {_triggerId: triggerId};
 }
 
+/// Entry point for a purchase the Chrome extension detected.
+///
+/// The extension opens `<app>#/incoming?item=...&price=...&merchant=...`
+/// plus a `tid`; see `extension/common/handoff.js`, which builds exactly
+/// these four parameters and nothing else. All of them are optional except
+/// `tid`: extraction from real shop pages fails regularly, and a pause with
+/// no item name is still worth offering.
+///
+/// The route hands the purchase to the `PurchaseTriggerHub` and steps aside,
+/// so from the reflection flow's point of view it is indistinguishable from
+/// the in-app simulated checkout.
+final class IncomingHandoffRoute extends AppRoute {
+  const IncomingHandoffRoute({
+    this.itemName,
+    this.price,
+    this.merchant,
+    this.sourceId = '',
+  });
+
+  /// Parses the handoff parameters. Anything unusable is dropped rather than
+  /// guessed at: a malformed price becomes "no price", never 0.
+  factory IncomingHandoffRoute.fromUri(Uri uri) {
+    final query = uri.queryParameters;
+    return IncomingHandoffRoute(
+      itemName: _clean(query[_item]),
+      price: _parsePrice(query[_price]),
+      merchant: _clean(query[_merchant]),
+      sourceId: query[_sourceId]?.trim() ?? '',
+    );
+  }
+
+  factory IncomingHandoffRoute.fromState(GoRouterState state) =>
+      IncomingHandoffRoute.fromUri(state.uri);
+
+  static const routeName = 'incoming';
+  static const path = '/incoming';
+  static const _item = 'item';
+  static const _price = 'price';
+  static const _merchant = 'merchant';
+  static const _sourceId = 'tid';
+
+  final String? itemName;
+  final double? price;
+  final String? merchant;
+
+  /// The extension's own id for this detection, used to ignore a handoff
+  /// that arrives twice (a reload, a restored tab, the back button).
+  final String sourceId;
+
+  @override
+  String get name => routeName;
+
+  @override
+  Map<String, String> get queryParameters => {
+    _item: ?itemName,
+    if (price != null) _price: '$price',
+    _merchant: ?merchant,
+    if (sourceId.isNotEmpty) _sourceId: sourceId,
+  };
+
+  static String? _clean(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Accepts the shapes a shop page yields: `1299`, `1299.50`, `1 299,50`.
+  static double? _parsePrice(String? raw) {
+    if (raw == null) return null;
+    final cleaned = raw
+        .replaceAll(RegExp(r'[\s\u00a0]'), '')
+        .replaceAll(',', '.');
+    final value = double.tryParse(cleaned);
+    if (value == null || !value.isFinite || value <= 0) return null;
+    return value;
+  }
+}
+
 /// Typed navigation helpers on [BuildContext].
 extension AppNavigation on BuildContext {
   void goTo(AppRoute route) => goNamed(

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ImpulseStop settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-head">
+        <img src="../icons/icon-48.png" alt="" width="40" height="40" />
+        <div>
+          <h1>ImpulseStop</h1>
+          <p class="sub">
+            Settings live on this computer only. Nothing is sent anywhere
+            except the ImpulseStop app you choose below.
+          </p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Where the pause opens</h2>
+        <p class="hint">
+          The address of the ImpulseStop app. It starts at
+          <code>http://localhost:5555</code>, which matches
+          <code>flutter run -d chrome --web-port=5555</code>. Change it to
+          the published address once the app is deployed.
+        </p>
+        <form id="app-url-form" class="row">
+          <label class="sr-only" for="app-url">ImpulseStop app address</label>
+          <input
+            id="app-url"
+            name="app-url"
+            type="url"
+            spellcheck="false"
+            placeholder="http://localhost:5555"
+            required
+          />
+          <button type="submit" class="primary">Save</button>
+        </form>
+        <p id="app-url-status" class="status" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Sites</h2>
+        <p class="hint">
+          A rule covers subdomains too: <code>zalando.se</code> also covers
+          <code>www.zalando.se</code>.
+        </p>
+
+        <form id="add-form" class="row">
+          <label class="sr-only" for="add-domain">Site address</label>
+          <input
+            id="add-domain"
+            name="add-domain"
+            type="text"
+            spellcheck="false"
+            placeholder="hm.com"
+            required
+          />
+          <label class="sr-only" for="add-type">What to do there</label>
+          <select id="add-type" name="add-type">
+            <option value="blacklist">Pause me here</option>
+            <option value="whitelist">Never pause here</option>
+          </select>
+          <button type="submit" class="primary">Add</button>
+        </form>
+        <p id="add-status" class="status" role="status"></p>
+
+        <div class="lists">
+          <div>
+            <h3>Pause me here</h3>
+            <ul id="blacklist" class="rules"></ul>
+          </div>
+          <div>
+            <h3>Never pause here</h3>
+            <ul id="whitelist" class="rules"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Last pause</h2>
+        <p class="hint">
+          Only the most recent one is kept, so you can check that detection is
+          working. It is not a shopping history.
+        </p>
+        <p id="last-handoff" class="status"></p>
+        <button id="reset" type="button" class="ghost">
+          Reset all settings
+        </button>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

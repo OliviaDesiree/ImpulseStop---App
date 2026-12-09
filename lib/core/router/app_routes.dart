@@ -182,9 +182,9 @@ final class IncomingHandoffRoute extends AppRoute {
 
   @override
   Map<String, String> get queryParameters => {
-    if (itemName != null) _item: itemName!,
+    _item: ?itemName,
     if (price != null) _price: '$price',
-    if (merchant != null) _merchant: merchant!,
+    _merchant: ?merchant,
     if (sourceId.isNotEmpty) _sourceId: sourceId,
   };
 

@@ -49,11 +49,3 @@ app.*.map.json
 
 # Local Claude Code settings
 .claude/
-
-# Backend security
-**/node_modules/
-**/.env
-**/.env.*
-!**/.env.example
-
-

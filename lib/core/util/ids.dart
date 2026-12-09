@@ -6,6 +6,6 @@ final Random _random = Random();
 /// avoids pulling in a uuid package.
 String newId() {
   final time = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
-  final salt = _random.nextInt(1 << 30).toRadixString(36).padLeft(7, '0');
+  final salt = _random.nextInt(1 << 32).toRadixString(36).padLeft(7, '0');
   return '$time$salt';
 }

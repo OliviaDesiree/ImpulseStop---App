@@ -1,0 +1,70 @@
+# Strict static analysis for ImpulseStop.
+#
+# Baseline: flutter_lints (recommended set), plus:
+#  * the analyzer's strict language modes (no implicit dynamic casts,
+#    inference failures or raw generic types), and
+#  * a curated set of extra lint rules that catch real bugs (unawaited
+#    futures, unclosed sinks, dynamic calls) or keep the codebase consistent
+#    for a team of students working in parallel.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Promote a few warnings to errors so CI/`flutter analyze` fails loudly.
+    missing_required_param: error
+    missing_return: error
+    unawaited_futures: error
+    must_be_immutable: error
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+linter:
+  rules:
+    # --- Correctness -------------------------------------------------------
+    avoid_dynamic_calls: true
+    avoid_slow_async_io: true
+    avoid_type_to_string: true
+    cancel_subscriptions: true
+    close_sinks: true
+    literal_only_boolean_expressions: true
+    no_adjacent_strings_in_list: true
+    only_throw_errors: true
+    test_types_in_equals: true
+    throw_in_finally: true
+    unawaited_futures: true
+    unnecessary_statements: true
+    use_build_context_synchronously: true
+
+    # --- Consistency / readability ----------------------------------------
+    always_declare_return_types: true
+    always_use_package_imports: true
+    avoid_redundant_argument_values: true
+    avoid_unused_constructor_parameters: true
+    directives_ordering: true
+    eol_at_end_of_file: true
+    missing_whitespace_between_adjacent_strings: true
+    noop_primitive_operations: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_fields: true
+    prefer_final_in_for_each: true
+    prefer_final_locals: true
+    prefer_single_quotes: true
+    sort_child_properties_last: true
+    sort_constructors_first: true
+    type_annotate_public_apis: true
+    unnecessary_breaks: true
+    unnecessary_lambdas: true
+    unnecessary_parenthesis: true
+    use_named_constants: true
+    use_super_parameters: true

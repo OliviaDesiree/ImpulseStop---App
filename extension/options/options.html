@@ -22,8 +22,10 @@
       <section class="card">
         <h2>Where the pause opens</h2>
         <p class="hint">
-          The address of the ImpulseStop app. Change it to
-          <code>http://localhost:5555</code> to use a local build.
+          The address of the ImpulseStop app. It starts at
+          <code>http://localhost:5555</code>, which matches
+          <code>flutter run -d chrome --web-port=5555</code>. Change it to
+          the published address once the app is deployed.
         </p>
         <form id="app-url-form" class="row">
           <label class="sr-only" for="app-url">ImpulseStop app address</label>
@@ -32,7 +34,7 @@
             name="app-url"
             type="url"
             spellcheck="false"
-            placeholder="https://example.github.io/ImpulseStop---App/"
+            placeholder="http://localhost:5555"
             required
           />
           <button type="submit" class="primary">Save</button>

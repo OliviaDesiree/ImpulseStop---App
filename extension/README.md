@@ -30,34 +30,40 @@ By design, and because the preliminary design review asked for it:
 
 ## Pointing it at the app
 
-**Hosted build** (what the demo uses):
-
-```sh
-flutter build web --no-web-resources-cdn --base-href /ImpulseStop---App/
-```
-
-Publish `build/web`, then paste that address into the settings. The default
-is `https://oliviadesiree.github.io/ImpulseStop---App/`; change it if the
-deployment moves.
-
-**Local build** (fallback if the venue network misbehaves):
+**Local build** (the default, and what works with no setup):
 
 ```sh
 flutter run -d chrome --web-port=5555 --no-web-resources-cdn
 ```
 
-and set the address to `http://localhost:5555`.
+The extension ships pointing at `http://localhost:5555`, so this needs no
+configuration at all.
+
+**Hosted build**:
+
+```sh
+flutter build web --no-web-resources-cdn --base-href /ImpulseStop---App/
+```
+
+Publish `build/web`, then paste that address into the settings. Note that
+GitHub Pages has to be enabled in the repository's settings first, which
+needs the repository owner — worth sorting out well before the demo.
+
+Either way the address is a setting, so you can switch between a local and
+a published build during the demo without reloading the extension.
 
 ## Demoing it
 
 1. Open the app once and finish onboarding — a handoff that arrives before
    a profile exists lands on the onboarding screen instead (see
    *Limitations*). Pick **Lisa** for fashion or **Bert** for electronics.
-2. Go to zalando.se, amazon.se or elgiganten.se.
-3. Either open a cart or checkout page, or press a buy / add-to-cart
+2. Make sure the app is running or published at the address in the
+   extension's settings.
+3. Go to zalando.se, amazon.se or elgiganten.se.
+4. Either open a cart or checkout page, or press a buy / add-to-cart
    button. The purchase goes through as normal and the pause appears in the
    bottom-right corner.
-4. **Take a moment** opens the app's reflection flow with the item and
+5. **Take a moment** opens the app's reflection flow with the item and
    price filled in. **Don't pause here** adds the shop to the whitelist, on
    the spot — that is the whitelist/blacklist idea from the review feedback,
    demonstrated rather than described.

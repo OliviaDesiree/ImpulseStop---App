@@ -6,12 +6,14 @@
 import { BLACKLIST, WHITELIST } from './site_rules.js';
 
 /**
- * Where the extension hands off to. Must match wherever the Flutter web
- * build is actually deployed — change it on the options page rather than
- * here if the deployment moves.
+ * Where the extension hands off to.
+ *
+ * Defaults to a local `flutter run -d chrome --web-port=5555`, so a freshly
+ * loaded extension works without deploying anything first. Point it at the
+ * published build on the options page — not here — so the address can be
+ * changed mid-demo without reloading the extension.
  */
-export const DEFAULT_APP_BASE_URL =
-  'https://oliviadesiree.github.io/ImpulseStop---App/';
+export const DEFAULT_APP_BASE_URL = 'http://localhost:5555/';
 
 /**
  * Shops with a detection adapter. These are the only hosts in the manifest's

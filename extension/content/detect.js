@@ -11,8 +11,9 @@
  * design the preliminary review asked for: no blocking, no auto-clicking,
  * lean on the return and cancellation window instead.
  *
- * The site rules are checked *before* anything is read from the page, so on
- * a site the user whitelisted this script never touches the DOM at all.
+ * The site rules are checked before anything at all happens here: on a
+ * whitelisted site no listeners are installed, no timer runs and the page is
+ * never touched.
  */
 
 (() => {
@@ -22,8 +23,15 @@
   const adapter = adapters.forHost();
   const domain = location.hostname.replace(/^www\./, '').toLowerCase();
 
-  /** Keys we have already offered a pause for, so one item asks once. */
-  const offered = new Set();
+  /**
+   * Whether a pause has already been offered for the page currently open.
+   *
+   * One flag covers both triggers on purpose. Arriving at the cart and then
+   * pressing "Till kassan" is one purchase, not two, and asking twice about
+   * it is exactly the nagging the design is meant to avoid. Reset on every
+   * navigation, so the next product gets its own pause.
+   */
+  let offeredHere = false;
 
   /** Cached answer from the background worker for this page. */
   let pausePermitted = null;
@@ -64,34 +72,18 @@
   }
 
   /**
-   * Identifies what the pause was offered for, so arriving at the cart and
-   * then pressing checkout does not ask twice about the same thing.
+   * Offers the pause, unless one was already offered for this page.
    *
-   * @param {'page' | 'control'} trigger
-   * @param {{ itemName: string | null, price: number | null }} product
-   * @returns {string}
-   */
-  function keyFor(trigger, product) {
-    return trigger === 'page'
-      ? `page:${location.pathname}`
-      : `item:${product.itemName ?? ''}:${product.price ?? ''}`;
-  }
-
-  /**
-   * Offers the pause, unless the rules forbid it or we already asked about
-   * this item.
-   *
-   * @param {'page' | 'control'} trigger
    * @returns {Promise<void>}
    */
-  async function offerPause(trigger) {
-    if (muted || popup.isOpen()) return;
+  async function offerPause() {
+    if (muted || offeredHere || popup.isOpen()) return;
+    // Re-checked here as well as at startup, so a rule the user changes
+    // while the tab is open takes effect without a reload.
     if (!(await pauseAllowed())) return;
 
+    offeredHere = true;
     const product = adapters.extractProduct(adapter);
-    const key = keyFor(trigger, product);
-    if (offered.has(key)) return;
-    offered.add(key);
 
     popup.show({
       itemName: product.itemName,
@@ -119,28 +111,43 @@
   function onLocationChange() {
     if (location.href === currentUrl) return;
     currentUrl = location.href;
-    // A new page means new rules and a new item.
-    offered.clear();
+    // A new page means a new purchase, and possibly new rules.
+    offeredHere = false;
     pausePermitted = null;
     popup.hide();
-    if (adapters.isPurchasePage(adapter)) void offerPause('page');
+    if (adapters.isPurchasePage(adapter)) void offerPause();
   }
 
-  if (adapters.isPurchasePage(adapter)) void offerPause('page');
+  /**
+   * Starts watching this page.
+   *
+   * Nothing is installed until the site rules have been checked, so on a
+   * whitelisted shop this script registers no listeners, starts no timer and
+   * never reads the page — not even the label of a button the user clicks.
+   *
+   * @returns {Promise<void>}
+   */
+  async function start() {
+    if (!(await pauseAllowed())) return;
 
-  document.addEventListener(
-    'click',
-    (event) => {
-      if (adapters.isBuyControl(event.target)) void offerPause('control');
-    },
-    // capture: see the click even if the shop stops propagation.
-    // passive: makes preventDefault a no-op, so this can never block a buy.
-    { capture: true, passive: true },
-  );
+    if (adapters.isPurchasePage(adapter)) void offerPause();
 
-  window.addEventListener('popstate', onLocationChange);
-  window.addEventListener('hashchange', onLocationChange);
-  // Shops that navigate with history.pushState fire no event, so poll the
-  // URL. One string comparison per second is cheaper than observing the DOM.
-  setInterval(onLocationChange, 1000);
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (adapters.isBuyControl(event.target)) void offerPause();
+      },
+      // capture: see the click even if the shop stops propagation.
+      // passive: makes preventDefault a no-op, so this can never block a buy.
+      { capture: true, passive: true },
+    );
+
+    window.addEventListener('popstate', onLocationChange);
+    window.addEventListener('hashchange', onLocationChange);
+    // Shops that navigate with history.pushState fire no event, so poll the
+    // URL. One string comparison per second is cheaper than observing the DOM.
+    setInterval(onLocationChange, 1000);
+  }
+
+  void start();
 })();

@@ -80,8 +80,9 @@ Graph → the `h1`), with per-site selectors only as a hint. When a shop
 changes its markup, the result is a pause with no item name rather than no
 pause at all — the app is built to handle every field being missing.
 
-The site rules are checked **before** anything is read from the page, so on
-a whitelisted site nothing is extracted from the DOM at all.
+The site rules are checked **before anything is installed**, so on a
+whitelisted site the content script registers no listeners, starts no timer
+and never reads the page — not even the label of a button you click.
 
 ## Permissions, and why each one is needed
 

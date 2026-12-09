@@ -51,6 +51,15 @@ flutter test
   product chips include a whitelisted shop (no pause) and an "unreadable
   listing" with no name or price (graceful degradation).
 
+## The browser extension
+
+`extension/` holds a Chrome extension that spots a checkout on a real shop
+and opens the reflection flow at `/incoming`, so the pause can be
+demonstrated on zalando.se rather than on a fake product page. It contains
+no reflection logic and cannot block a purchase. See
+[extension/README.md](extension/README.md) for installing, demoing and its
+permission model.
+
 ## Architecture
 
 ```
@@ -60,14 +69,15 @@ lib/
   data/                      models, repositories (abstract + local), persistence, seed personas
   services/
     reflection_engine/       ReflectionEngine + RuleBasedReflectionEngine (+ local-model seam)
-    purchase_trigger/        PurchaseTrigger + hub + SimulatedCheckoutTrigger
+    purchase_trigger/        PurchaseTrigger + hub + simulated and extension sources
+extension/                   Chrome extension: the real-world purchase trigger
   features/<name>/
     application/             controllers and pure logic (no widgets)
     presentation/            screens and widgets
 ```
 
-- **Purchase triggers → reflection.** Any source (today the simulated
-  checkout; later a browser extension or mobile share sheet) dispatches a
+- **Purchase triggers → reflection.** Any source (the simulated checkout,
+  the Chrome extension, later a mobile share sheet) dispatches a
   `PurchaseTrigger` to the `PurchaseTriggerHub` and awaits the outcome. The
   app pushes the reflection modal route with only the trigger id. The flow
   looks the trigger up in the hub and never knows where it came from. Item

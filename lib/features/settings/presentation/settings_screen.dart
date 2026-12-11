@@ -191,7 +191,7 @@ class SettingsScreen extends ConsumerWidget {
 
                 // Commitment rules
                 SectionCard(
-                  title: 'Commitment rules',
+                  title: 'Guardrails',
                   child: Column(
                     children: [
                       _Tile(

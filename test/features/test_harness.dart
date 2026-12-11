@@ -6,6 +6,8 @@ import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/local/key_value_store.dart';
 import 'package:impulse_stop/data/repositories/local_repositories.dart';
 import 'package:impulse_stop/data/seed/demo_personas.dart';
+import 'package:impulse_stop/services/reinforcement/encouragement_providers.dart';
+import 'package:impulse_stop/services/reinforcement/template_encouragement_source.dart';
 import 'package:material_ui/material_ui.dart';
 
 final testNow = DateTime(2026, 11, 20, 15);
@@ -46,6 +48,13 @@ extension AppTester on WidgetTester {
             store ?? InMemoryKeyValueStore(),
           ),
           clockProvider.overrideWithValue(() => testNow),
+          // Widget tests assert on the deterministic copy. Without this the
+          // AI source attempts a request on every pump; flutter_test answers
+          // it with a 400, so the tests still pass but exercise the fallback
+          // path and fill the output with fallback warnings.
+          encouragementSourceProvider.overrideWithValue(
+            const TemplateEncouragementSource(),
+          ),
         ],
         child: const ImpulseStopApp(),
       ),

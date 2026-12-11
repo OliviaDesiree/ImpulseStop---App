@@ -191,7 +191,7 @@ class SettingsScreen extends ConsumerWidget {
 
                 // Commitment rules
                 SectionCard(
-                  title: 'Guardrails',
+                  title: 'Personal commitments',
                   child: Column(
                     children: [
                       _Tile(
@@ -205,7 +205,7 @@ class SettingsScreen extends ConsumerWidget {
                             context,
                             title: 'Monthly spending cap',
                             initial: profile.commitmentMonthlyCap,
-                            max: 5000,
+                            max: 3000,
                             divisions: 160,
                             format: (v) =>
                                 v == 0 ? 'Off' : money(v.roundToDouble()),

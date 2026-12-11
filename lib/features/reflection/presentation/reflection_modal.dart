@@ -10,7 +10,9 @@ import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/reflection_outcome.dart';
 import 'package:impulse_stop/features/reflection/application/reflection_flow_controller.dart';
 import 'package:impulse_stop/features/reflection/presentation/budget_override_dialog.dart';
+import 'package:impulse_stop/features/reflection/presentation/commitment_dialog.dart';
 import 'package:impulse_stop/services/budget/budget_evaluator.dart';
+import 'package:impulse_stop/services/commitments/commitment_policy.dart';
 import 'package:impulse_stop/services/purchase_trigger/purchase_trigger_providers.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
 import 'package:impulse_stop/services/reinforcement/encouragement.dart';
@@ -139,32 +141,14 @@ class ReflectionFlowView extends ConsumerWidget {
                             controller: controller,
                             onOutcome: (outcome) {
                               unawaited(() async {
-                                if (outcome == ReflectionOutcome.bought) {
-                                  final profile = ref.read(profileProvider);
-                                  final trigger = ref
-                                      .read(purchaseTriggerHubProvider)
-                                      .find(triggerId);
-
-                                  if (profile != null && trigger != null) {
-                                    final violation = evaluateBudget(
-                                      trigger: trigger,
-                                      profile: profile,
-                                      history: ref.read(historyProvider),
-                                      now: ref.read(clockProvider)(),
-                                    );
-
-                                    if (violation != null) {
-                                      final confirmed =
-                                          await confirmBudgetOverride(
-                                        context,
-                                        violation,
-                                      );
-
-                                      if (!confirmed) {
-                                        return;
-                                      }
-                                    }
-                                  }
+                                if (outcome ==
+                                    ReflectionOutcome.bought) {
+                                  final mayProceed = await _mayProceed(
+                                    context,
+                                    ref,
+                                    triggerId,
+                                  );
+                                  if (!mayProceed) return;
                                 }
 
                                 await controller.finish(outcome);
@@ -208,6 +192,50 @@ class ReflectionFlowView extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Runs the gates a completed purchase has to pass, and reports whether it
+/// may go ahead.
+///
+/// At most one dialog is ever shown, and a broken commitment takes
+/// precedence over a budget warning. The commitment is a rule the user opted
+/// into deliberately, so it is the stronger signal; and stacking a budget
+/// dialog on top of an override they have just given would be nagging rather
+/// than inviting reflection, which is the opposite of what the flow is for.
+///
+/// Missing data never blocks a purchase: if there is no profile or the
+/// trigger has been lost, the user is let through.
+Future<bool> _mayProceed(
+  BuildContext context,
+  WidgetRef ref,
+  String triggerId,
+) async {
+  final profile = ref.read(profileProvider);
+  final trigger = ref.read(purchaseTriggerHubProvider).find(triggerId);
+  if (profile == null || trigger == null) return true;
+
+  final history = ref.read(historyProvider);
+
+  final commitment = evaluateCommitment(
+    trigger: trigger,
+    profile: profile,
+    history: history,
+  );
+  if (commitment != CommitmentViolation.none) {
+    return confirmCommitmentOverride(context, commitment);
+  }
+
+  final budget = evaluateBudget(
+    trigger: trigger,
+    profile: profile,
+    history: history,
+    now: ref.read(clockProvider)(),
+  );
+  if (budget != null) {
+    return confirmBudgetOverride(context, budget);
+  }
+
+  return true;
 }
 
 class _Loading extends StatelessWidget {

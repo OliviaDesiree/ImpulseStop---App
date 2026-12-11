@@ -4,6 +4,7 @@ require('dotenv').config();
 
 const express = require('express');
 const reflectionRouter = require('./routes/reflection');
+const encouragementRouter = require('./routes/encouragement');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +22,7 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/reflection', reflectionRouter);
+app.use('/encouragement', encouragementRouter);
 
 app.listen(PORT, () => {
   console.log(`Backend server running on port ${PORT}`);

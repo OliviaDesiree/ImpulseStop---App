@@ -7,6 +7,7 @@ import 'package:impulse_stop/core/widgets/consideration_tile.dart';
 import 'package:impulse_stop/core/widgets/placeholder_slot.dart';
 import 'package:impulse_stop/features/home/application/home_summary.dart';
 import 'package:impulse_stop/features/home/checkout/demo_products.dart';
+import 'package:impulse_stop/features/reinforcement/presentation/encouragement_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -29,6 +30,9 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
+                // First thing read on opening the app: what the user's
+                // restraint has added up to, before what they have spent.
+                const EncouragementCard(),
                 _TwoUp(
                   first: _BudgetCard(summary: summary, money: money),
                   second: _SavingsCard(summary: summary, money: money),

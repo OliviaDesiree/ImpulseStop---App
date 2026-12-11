@@ -1,5 +1,5 @@
 import 'package:impulse_stop/data/models/purchase_consideration.dart';
-import 'package:impulse_stop/data/models/reflection_outcome.dart';
+import 'package:impulse_stop/data/models/spending_history.dart';
 import 'package:impulse_stop/data/models/user_profile.dart';
 import 'package:impulse_stop/services/purchase_trigger/purchase_trigger.dart';
 
@@ -20,29 +20,19 @@ CommitmentViolation evaluateCommitment({
   // A whitelist should always remain trusted.
   // This is handled by the existing interrupt policy before this function.
 
-  final isWeekend = now.weekday == DateTime.saturday ||
-      now.weekday == DateTime.sunday;
+  final isWeekend =
+      now.weekday == DateTime.saturday || now.weekday == DateTime.sunday;
 
-  final weekendViolation =
-      profile.commitmentNoBuyWeekends && isWeekend;
+  final weekendViolation = profile.commitmentNoBuyWeekends && isWeekend;
 
   final cap = profile.commitmentMonthlyCap;
 
-  var monthlySpend = 0.0;
+  // The same helper the home screen and the reflection engine use, so the
+  // three can never disagree about what has been spent this month.
+  final monthlySpend = history.totalInMonth(now);
 
-  for (final purchase in history) {
-    if (purchase.outcome != ReflectionOutcome.bought) continue;
-
-    final date = purchase.decidedAt ?? purchase.createdAt;
-
-    if (date.year == now.year && date.month == now.month) {
-      monthlySpend += purchase.price ?? 0;
-    }
-  }
-
-  final capViolation = cap > 0 &&
-      trigger.price != null &&
-      monthlySpend + trigger.price! > cap;
+  final capViolation =
+      cap > 0 && trigger.price != null && monthlySpend + trigger.price! > cap;
 
   if (capViolation && weekendViolation) {
     return CommitmentViolation.monthlyCapAndWeekend;

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:impulse_stop/core/layout/breakpoints.dart';
 import 'package:impulse_stop/core/router/app_routes.dart';
+import 'package:impulse_stop/core/util/clock.dart';
 import 'package:impulse_stop/core/widgets/visuals.dart';
 import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/reflection_outcome.dart';
@@ -149,6 +150,7 @@ class ReflectionFlowView extends ConsumerWidget {
                                       trigger: trigger,
                                       profile: profile,
                                       history: ref.read(historyProvider),
+                                      now: ref.read(clockProvider)(),
                                     );
 
                                     if (violation != null) {

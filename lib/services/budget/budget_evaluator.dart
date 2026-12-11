@@ -48,7 +48,7 @@ BudgetViolation? evaluateBudget({
   required PurchaseTrigger trigger,
   required UserProfile profile,
   required List<PurchaseConsideration> history,
-  DateTime? now,
+  required DateTime now,
 }) {
   final budget = profile.monthlyBudget;
   final price = trigger.price;
@@ -60,7 +60,7 @@ BudgetViolation? evaluateBudget({
   if (price == null || price <= 0) return null;
 
   // Only count purchases already completed in the current month.
-  final currentSpend = history.totalInMonth(now ?? DateTime.now());
+  final currentSpend = history.totalInMonth(now);
 
   final projectedSpend = currentSpend + price;
 

@@ -145,6 +145,12 @@ void main() {
       }
 
       await tester.tapAndSettle(find.byKey(const Key('outcome-skipped')));
+
+      // Letting go now ends on a reinforcing message, and the flow closes
+      // when the user dismisses that rather than on the outcome tap.
+      expect(find.byKey(const Key('celebration-message')), findsOneWidget);
+      await tester.tapAndSettle(find.byKey(const Key('celebration-done')));
+
       expect(find.byType(ReflectionDialog), findsNothing);
       expect(find.byType(SimulatedCheckoutScreen), findsOneWidget);
       expect(find.text('Okay, nothing was bought.'), findsOneWidget);

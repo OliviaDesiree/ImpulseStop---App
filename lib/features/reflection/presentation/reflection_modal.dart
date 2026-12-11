@@ -12,6 +12,8 @@ import 'package:impulse_stop/features/reflection/presentation/commitment_overrid
 import 'package:impulse_stop/services/commitments/commitment_evaluator.dart';
 import 'package:impulse_stop/services/purchase_trigger/purchase_trigger_providers.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
+import 'package:impulse_stop/services/reinforcement/encouragement.dart';
+import 'package:impulse_stop/services/reinforcement/encouragement_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// go_router [Page] that shows the reflection as a modal dialog over
@@ -78,6 +80,15 @@ class ReflectionFlowView extends ConsumerWidget {
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
     final step = state.currentStep;
+
+    // Letting go and postponing each earn a moment of reinforcement before
+    // the flow closes (MINDSPACE: Ego). A completed purchase gets none:
+    // any remark on it would be the guilt framing the preliminary design
+    // review told us to avoid.
+    final decided = state.outcome;
+    if (decided != null && decided != ReflectionOutcome.bought) {
+      return _Celebration(outcome: decided, onDone: () => _close(context));
+    }
 
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, _) {
@@ -156,7 +167,11 @@ class ReflectionFlowView extends ConsumerWidget {
 
                                 await controller.finish(outcome);
 
-                                if (context.mounted) {
+                                // Only a purchase closes the flow here; the
+                                // other two outcomes hand over to the
+                                // celebration, which closes itself.
+                                if (context.mounted &&
+                                    outcome == ReflectionOutcome.bought) {
                                   _close(context);
                                 }
                               }());
@@ -302,6 +317,69 @@ class _StepView extends StatelessWidget {
             ],
         },
       ],
+    );
+  }
+}
+
+/// Shown in place of the flow once the user has let a purchase go or parked
+/// it, before the modal closes.
+///
+/// The reinforcing surface of the "Positive Reinforcement" finding: the
+/// decision is named as something the user did well, and the user leaves on
+/// that note rather than on an empty screen.
+class _Celebration extends ConsumerWidget {
+  const _Celebration({required this.outcome, required this.onDone});
+
+  final ReflectionOutcome outcome;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final surface = outcome == ReflectionOutcome.skipped
+        ? EncouragementSurface.afterLettingGo
+        : EncouragementSurface.afterPostponing;
+    final encouragement = ref.watch(resolvedEncouragementProvider(surface));
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Center(
+            child: CircleAvatar(
+              radius: 28,
+              backgroundColor: theme.colorScheme.tertiaryContainer,
+              child: Icon(outcome.icon),
+            ),
+          ),
+          if (encouragement?.highlight case final highlight?)
+            Text(
+              highlight,
+              textAlign: TextAlign.center,
+              style: text.headlineMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          Text(
+            // The fallback covers the instant before onboarding data exists;
+            // the user is never left looking at a blank celebration.
+            encouragement?.message ??
+                'That was yours to decide, and you decided it.',
+            key: const Key('celebration-message'),
+            textAlign: TextAlign.center,
+            style: text.bodyLarge,
+          ),
+          FilledButton(
+            key: const Key('celebration-done'),
+            onPressed: onDone,
+            child: const Text('Done'),
+          ),
+        ],
+      ),
     );
   }
 }

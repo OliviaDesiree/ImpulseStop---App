@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:impulse_stop/services/commitments/commitment_policy.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Returns true only after the user confirms twice.
 /// Returning false means the purchase should not proceed as bought.

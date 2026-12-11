@@ -1,13 +1,18 @@
-
 import 'package:flutter/foundation.dart';
 
 import 'package:impulse_stop/data/models/models.dart';
 import 'package:impulse_stop/services/purchase_trigger/purchase_trigger.dart';
 
 /// Describes a purchase that would take the user over their monthly budget.
+///
+/// Distinct from a broken *commitment* (see `CommitmentViolation` in
+/// services/commitments): the budget is the figure the user set for
+/// themselves in onboarding and sees on the home screen, while a commitment
+/// is a stricter rule they opted into on top of it. The two were once named
+/// identically, which is why this one is explicit about being the budget.
 @immutable
-class CommitmentViolation {
-  const CommitmentViolation({
+class BudgetViolation {
+  const BudgetViolation({
     required this.monthlyBudget,
     required this.currentSpend,
     required this.purchasePrice,
@@ -36,10 +41,10 @@ class CommitmentViolation {
 /// Checks whether a potential purchase would exceed the user's
 /// monthly discretionary spending budget.
 ///
-/// Returns [CommitmentViolation] if the purchase would exceed the budget.
+/// Returns [BudgetViolation] if the purchase would exceed the budget.
 /// Returns null if the purchase is within budget or the required
 /// information is unavailable.
-CommitmentViolation? evaluateCommitment({
+BudgetViolation? evaluateBudget({
   required PurchaseTrigger trigger,
   required UserProfile profile,
   required List<PurchaseConsideration> history,
@@ -55,16 +60,14 @@ CommitmentViolation? evaluateCommitment({
   if (price == null || price <= 0) return null;
 
   // Only count purchases already completed in the current month.
-  final currentSpend = history.totalInMonth(
-    now ?? DateTime.now(),
-  );
+  final currentSpend = history.totalInMonth(now ?? DateTime.now());
 
   final projectedSpend = currentSpend + price;
 
   // No violation if the purchase stays within the budget.
   if (projectedSpend <= budget) return null;
 
-  return CommitmentViolation(
+  return BudgetViolation(
     monthlyBudget: budget,
     currentSpend: currentSpend,
     purchasePrice: price,

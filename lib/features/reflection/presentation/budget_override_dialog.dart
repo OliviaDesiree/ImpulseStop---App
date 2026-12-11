@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:impulse_stop/services/commitments/commitment_evaluator.dart';
+import 'package:impulse_stop/services/budget/budget_evaluator.dart';
 
-Future<bool> confirmCommitmentOverride(
+Future<bool> confirmBudgetOverride(
   BuildContext context,
-  CommitmentViolation violation,
+  BudgetViolation violation,
 ) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -97,10 +97,7 @@ class _BudgetAmountRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: style),
-          Text(
-            '${amount.toStringAsFixed(2)} $currency',
-            style: style,
-          ),
+          Text('${amount.toStringAsFixed(2)} $currency', style: style),
         ],
       ),
     );

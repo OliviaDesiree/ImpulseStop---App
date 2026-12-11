@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:impulse_stop/services/commitments/commitment_policy.dart';
 
@@ -17,10 +16,12 @@ Future<bool> confirmCommitmentOverride(
       content: Text(commitmentMessage(violation)),
       actions: [
         TextButton(
+          key: const Key('commitment-go-back'),
           onPressed: () => Navigator.pop(context, false),
           child: const Text('Go back'),
         ),
         FilledButton(
+          key: const Key('commitment-continue'),
           onPressed: () => Navigator.pop(context, true),
           child: const Text('I still want to continue'),
         ),
@@ -42,10 +43,12 @@ Future<bool> confirmCommitmentOverride(
       ),
       actions: [
         TextButton(
+          key: const Key('commitment-keep'),
           onPressed: () => Navigator.pop(context, false),
           child: const Text('Keep my commitment'),
         ),
         FilledButton(
+          key: const Key('commitment-confirm'),
           onPressed: () => Navigator.pop(context, true),
           child: const Text('Yes, continue'),
         ),

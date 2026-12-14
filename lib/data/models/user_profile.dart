@@ -15,6 +15,7 @@ class UserProfile {
     required this.goals,
     this.age,
     this.currencyCode = 'EUR',
+    this.coachTone = 'calm',
   });
 
   factory UserProfile.fromJson(Map<String, Object?> json) => UserProfile(
@@ -32,6 +33,7 @@ class UserProfile {
         Goal.fromJson(goal! as Map<String, Object?>),
     ],
     currencyCode: json['currencyCode'] as String? ?? 'EUR',
+    coachTone: json['coachTone'] as String? ?? 'calm',
   );
 
   final String name;
@@ -56,6 +58,11 @@ class UserProfile {
 
   final String currencyCode;
 
+  /// How the AI coach words its reflections: `calm`, `direct` or
+  /// `sciencebased`. Kept on the profile rather than in memory alone, so
+  /// the choice made during onboarding survives a restart.
+  final String coachTone;
+
   Goal? get topGoal => goals.isEmpty ? null : goals.first;
 
   bool get hasHourlyWage => hourlyWage > 0;
@@ -69,6 +76,7 @@ class UserProfile {
     List<SpendingCategory>? categoryRanking,
     List<Goal>? goals,
     String? currencyCode,
+    String? coachTone,
   }) => UserProfile(
     name: name ?? this.name,
     age: age ?? this.age,
@@ -78,6 +86,7 @@ class UserProfile {
     categoryRanking: categoryRanking ?? this.categoryRanking,
     goals: goals ?? this.goals,
     currencyCode: currencyCode ?? this.currencyCode,
+    coachTone: coachTone ?? this.coachTone,
   );
 
   Map<String, Object?> toJson() => {
@@ -89,6 +98,7 @@ class UserProfile {
     'categoryRanking': [for (final c in categoryRanking) c.name],
     'goals': [for (final g in goals) g.toJson()],
     'currencyCode': currencyCode,
+    'coachTone': coachTone,
   };
 
   @override
@@ -101,7 +111,8 @@ class UserProfile {
       other.hourlyWage == hourlyWage &&
       listEquals(other.categoryRanking, categoryRanking) &&
       listEquals(other.goals, goals) &&
-      other.currencyCode == currencyCode;
+      other.currencyCode == currencyCode &&
+      other.coachTone == coachTone;
 
   @override
   int get hashCode => Object.hash(
@@ -113,5 +124,6 @@ class UserProfile {
     Object.hashAll(categoryRanking),
     Object.hashAll(goals),
     currencyCode,
+    coachTone,
   );
 }

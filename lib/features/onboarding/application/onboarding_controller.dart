@@ -65,6 +65,7 @@ class OnboardingDraft {
       if (goalTitle.trim().isNotEmpty)
         Goal(id: newId(), title: goalTitle.trim(), targetAmount: goalTarget),
     ],
+    coachTone: coachTone,
   );
 
   OnboardingDraft copyWith({

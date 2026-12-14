@@ -10,6 +10,7 @@ import 'package:impulse_stop/data/models/models.dart';
 import 'package:impulse_stop/data/seed/demo_personas.dart';
 import 'package:impulse_stop/features/settings/application/settings_actions.dart';
 import 'package:impulse_stop/features/settings/presentation/settings_dialogs.dart';
+import 'package:impulse_stop/services/reflection_engine/reflection_engine_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Edit or delete anything ImpulseStop stores, manage site rules, and
@@ -22,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
     final rules = ref.watch(siteRulesProvider);
     final actions = ref.read(settingsActionsProvider);
+    final selectedTone = ref.watch(coachToneProvider);
     if (profile == null) return const SizedBox.shrink();
     String money(double v) =>
         formatMoney(v, currencyCode: profile.currencyCode);
@@ -127,7 +129,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _Tile(
                         icon: Icons.format_list_numbered,
-                        title: 'Spending categories',
+                        title: 'Spending priorities',
                         value: profile.categoryRanking
                             .take(3)
                             .map((c) => c.label)
@@ -143,6 +145,42 @@ class SettingsScreen extends ConsumerWidget {
                             );
                           }
                         },
+                      ),
+                    ],
+                  ),
+                ),
+                SectionCard(
+                  title: 'AI coach style',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'calm', label: Text('Calm')),
+                          ButtonSegment(value: 'direct', label: Text('Direct')),
+                          ButtonSegment(
+                            value: 'sciencebased',
+                            label: Text('Science-based'),
+                          ),
+                        ],
+                        selected: {selectedTone},
+                        onSelectionChanged: (selection) {
+                          ref
+                              .read(coachToneProvider.notifier)
+                              .setTone(selection.first);
+                        },
+                      ),
+                      Text(
+                        switch (selectedTone) {
+                          'direct' =>
+                            'Concise, practical questions focused on budget, utility, and trade-offs.',
+                          'sciencebased' =>
+                            'Research-backed guidance grounded in behavioral science and mindful decision-making.',
+                          _ =>
+                            'Warm, supportive, and non-judgmental reflection without guilt or pressure.',
+                        },
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),

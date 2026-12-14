@@ -17,12 +17,18 @@ sealed class ReflectionStep {
     required this.id,
     required this.title,
     required this.topic,
+    this.sourceCitation,
+    this.sourceUrl,
   });
 
   /// Stable identifier, e.g. `work-time`. Used for answers and analytics.
   final String id;
   final String title;
   final ReflectionTopic topic;
+
+  /// Optional behavioral science reference shown at the bottom of the step.
+  final String? sourceCitation;
+  final String? sourceUrl;
 }
 
 /// A gentle piece of context to look at. Nothing to answer.
@@ -33,6 +39,8 @@ final class InsightStep extends ReflectionStep {
     required super.topic,
     required this.message,
     this.highlight,
+    super.sourceCitation,
+    super.sourceUrl,
   });
 
   final String message;
@@ -51,6 +59,8 @@ final class PromptStep extends ReflectionStep {
     required this.question,
     this.suggestions = const [],
     this.allowsFreeText = true,
+    super.sourceCitation,
+    super.sourceUrl,
   });
 
   final String question;

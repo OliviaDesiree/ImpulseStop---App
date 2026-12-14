@@ -9,6 +9,7 @@ import 'package:impulse_stop/features/onboarding/presentation/onboarding_screen.
 import 'package:impulse_stop/features/reflection/presentation/reflection_modal.dart';
 import 'package:impulse_stop/features/settings/presentation/settings_screen.dart';
 import 'package:impulse_stop/features/settings/presentation/site_rules_screen.dart';
+import 'package:impulse_stop/services/reflection_engine/reflection_engine_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'test_harness.dart';
@@ -21,14 +22,14 @@ void main() {
       await tester.pumpApp();
 
       expect(find.byType(OnboardingScreen), findsOneWidget);
-      expect(find.text('Step 1 of 6'), findsOneWidget);
+      expect(find.text('Step 1 of 7'), findsOneWidget);
 
       await tester.tapAndSettle(find.byKey(const Key('onboarding-next')));
-      expect(find.text('Step 2 of 6'), findsOneWidget);
+      expect(find.text('Step 2 of 7'), findsOneWidget);
       expect(find.byType(Slider), findsOneWidget, reason: 'income slider');
 
       await tester.tapAndSettle(find.byTooltip('Back'));
-      expect(find.text('Step 1 of 6'), findsOneWidget);
+      expect(find.text('Step 1 of 7'), findsOneWidget);
     });
 
     testWidgets('completing onboarding lands on home and persists', (
@@ -42,6 +43,12 @@ void main() {
       }
       await tester.enterText(find.byKey(const Key('goal-title')), 'A bike');
       await tester.tapAndSettle(find.byKey(const Key('onboarding-next')));
+
+      // Hourly wage, then the AI coach style, which is now the last step.
+      await tester.tapAndSettle(find.byKey(const Key('onboarding-next')));
+      expect(find.text('Choose your AI coach style'), findsOneWidget);
+      await tester.tapAndSettle(find.text('Direct'));
+
       expect(find.text("Let's go"), findsOneWidget);
       await tester.tapAndSettle(find.byKey(const Key('onboarding-next')));
 
@@ -49,6 +56,7 @@ void main() {
       expect(find.text('Hi, Sam'), findsOneWidget);
       final profile = container.read(profileRepositoryProvider).current!;
       expect(profile.topGoal?.title, 'A bike');
+      expect(container.read(coachToneProvider), 'direct');
     });
 
     testWidgets('a demo persona skips onboarding', (tester) async {

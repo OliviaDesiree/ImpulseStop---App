@@ -9,6 +9,7 @@ import 'package:impulse_stop/data/models/reflection_outcome.dart';
 import 'package:impulse_stop/features/reflection/application/reflection_flow_controller.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// go_router [Page] that shows the reflection as a modal dialog over
 /// whatever screen is underneath (home, the fake shop, history, ...).
@@ -258,6 +259,43 @@ class _StepView extends StatelessWidget {
               ),
           ],
         },
+        if (step.sourceCitation != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: InkWell(
+              onTap: step.sourceUrl == null
+                  ? null
+                  : () => launchUrl(
+                      Uri.parse(step.sourceUrl!),
+                      mode: LaunchMode.externalApplication,
+                    ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.menu_book_outlined,
+                    size: 14,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Source: ${step.sourceCitation!}',
+                      style: text.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                  if (step.sourceUrl != null)
+                    Icon(
+                      Icons.open_in_new,
+                      size: 12,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

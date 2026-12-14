@@ -7,10 +7,19 @@ import 'package:impulse_stop/core/util/ids.dart';
 import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/models.dart';
 import 'package:impulse_stop/data/seed/demo_personas.dart';
+import 'package:impulse_stop/services/reflection_engine/reflection_engine_provider.dart';
 
 /// Onboarding steps, in order. Reorder or add steps here; the screen
 /// renders whatever the current step is.
-enum OnboardingStep { welcome, income, budget, categories, goal, wage }
+enum OnboardingStep {
+  welcome,
+  income,
+  budget,
+  categories,
+  goal,
+  wage,
+  coachTone,
+}
 
 /// The in-progress answers. Nothing is persisted until [finish].
 @immutable
@@ -24,6 +33,7 @@ class OnboardingDraft {
     this.goalTitle = '',
     this.goalTarget = 500,
     this.hourlyWage = 0,
+    this.coachTone = 'calm',
   });
 
   final int stepIndex;
@@ -34,6 +44,7 @@ class OnboardingDraft {
   final String goalTitle;
   final double goalTarget;
   final double hourlyWage;
+  final String coachTone;
 
   OnboardingStep get step => OnboardingStep.values[stepIndex];
 
@@ -65,6 +76,7 @@ class OnboardingDraft {
     String? goalTitle,
     double? goalTarget,
     double? hourlyWage,
+    String? coachTone,
   }) => OnboardingDraft(
     stepIndex: stepIndex ?? this.stepIndex,
     name: name ?? this.name,
@@ -74,6 +86,7 @@ class OnboardingDraft {
     goalTitle: goalTitle ?? this.goalTitle,
     goalTarget: goalTarget ?? this.goalTarget,
     hourlyWage: hourlyWage ?? this.hourlyWage,
+    coachTone: coachTone ?? this.coachTone,
   );
 }
 
@@ -109,10 +122,13 @@ class OnboardingController extends Notifier<OnboardingDraft> {
 
   void setHourlyWage(double value) => state = state.copyWith(hourlyWage: value);
 
-  /// Saves the profile. The router notices the new profile and leaves
-  /// onboarding on its own; the screen doesn't navigate.
-  Future<void> finish() =>
-      ref.read(profileRepositoryProvider).save(state.toProfile());
+  void setCoachTone(String value) => state = state.copyWith(coachTone: value);
+
+  /// Saves the profile and selected AI coach tone.
+  Future<void> finish() async {
+    ref.read(coachToneProvider.notifier).setTone(state.coachTone);
+    await ref.read(profileRepositoryProvider).save(state.toProfile());
+  }
 
   /// Skips onboarding with a ready-made persona (for demos and testing).
   Future<void> usePersona(DemoPersona persona) => ref

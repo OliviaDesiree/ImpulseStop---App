@@ -145,7 +145,7 @@ class _StepBody extends ConsumerWidget {
         intro: 'A rough number is fine. You can change it any time.',
         children: [
           LabeledSlider(
-            label: 'Income after tax',
+            label: 'Income',
             value: draft.monthlyIncome,
             min: 0,
             max: 8000,
@@ -178,8 +178,8 @@ class _StepBody extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _Header(
-            title: 'Where does your money tend to go?',
-            intro: 'Drag to put the biggest category at the top.',
+            title: 'What are your main spending priorities?',
+            intro: 'Drag to put what matters most to you at the top.',
           ),
           Expanded(
             child: CategoryRankingList(
@@ -230,6 +230,38 @@ class _StepBody extends ConsumerWidget {
             divisions: 160,
             format: (v) => v == 0 ? 'Not applicable' : '${money(v)}/h',
             onChanged: c.setHourlyWage,
+          ),
+        ],
+      ),
+      OnboardingStep.coachTone => _Scroll(
+        title: 'Choose your AI coach style',
+        intro:
+            'How would you like your AI coach to guide you when you pause '
+            'before a purchase?',
+        children: [
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'calm', label: Text('Calm')),
+              ButtonSegment(value: 'direct', label: Text('Direct')),
+              ButtonSegment(
+                value: 'sciencebased',
+                label: Text('Science-based'),
+              ),
+            ],
+            selected: {draft.coachTone},
+            onSelectionChanged: (selection) => c.setCoachTone(selection.first),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            switch (draft.coachTone) {
+              'direct' =>
+                'Concise, practical questions focused on budget, utility, and trade-offs.',
+              'sciencebased' =>
+                'Research-backed guidance grounded in behavioral science and mindful decision-making.',
+              _ =>
+                'Warm, supportive, and non-judgmental reflection without guilt or pressure.',
+            },
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),

@@ -28,51 +28,58 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-
-    if (width < Breakpoints.medium) {
-      return Scaffold(
-        body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onSelect,
-          destinations: [
-            for (final d in _destinations)
-              NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.selected),
-                label: d.label,
-              ),
-          ],
-        ),
-      );
-    }
-
+    final compact = width < Breakpoints.medium;
     final extended = width >= Breakpoints.expanded;
+
+    // [navigationShell] keeps the same position in the tree at every width:
+    // inside the Row's Expanded, with only the rail and the bottom bar
+    // changing around it.
+    //
+    // It carries a GlobalKey, so moving it between two different parents
+    // when the window crosses a breakpoint throws "Duplicate GlobalKey
+    // detected in widget tree" and truncates the tree from that point down,
+    // which breaks whatever is on screen — the reflection modal included.
     return Scaffold(
       body: Row(
         children: [
-          SafeArea(
-            child: NavigationRail(
-              extended: extended,
-              labelType: extended
-                  ? NavigationRailLabelType.none
-                  : NavigationRailLabelType.all,
+          if (!compact) ...[
+            SafeArea(
+              child: NavigationRail(
+                extended: extended,
+                labelType: extended
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                selectedIndex: navigationShell.currentIndex,
+                onDestinationSelected: _onSelect,
+                destinations: [
+                  for (final d in _destinations)
+                    NavigationRailDestination(
+                      icon: Icon(d.icon),
+                      selectedIcon: Icon(d.selected),
+                      label: Text(d.label),
+                    ),
+                ],
+              ),
+            ),
+            const VerticalDivider(width: 1),
+          ],
+          Expanded(child: navigationShell),
+        ],
+      ),
+      bottomNavigationBar: compact
+          ? NavigationBar(
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onSelect,
               destinations: [
                 for (final d in _destinations)
-                  NavigationRailDestination(
+                  NavigationDestination(
                     icon: Icon(d.icon),
                     selectedIcon: Icon(d.selected),
-                    label: Text(d.label),
+                    label: d.label,
                   ),
               ],
-            ),
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: navigationShell),
-        ],
-      ),
+            )
+          : null,
     );
   }
 }

@@ -109,17 +109,46 @@ ImpulseStop.adapters = (() => {
   }
 
   /**
+   * Whether a JSON-LD node carries `@type` (case-insensitive).
+   *
+   * @param {Record<string, unknown>} node
+   * @param {string} wanted
+   * @returns {boolean}
+   */
+  function hasType(node, wanted) {
+    const type = node['@type'];
+    const types = Array.isArray(type) ? type : [type];
+    return types.some((t) => String(t).toLowerCase() === wanted);
+  }
+
+  /**
    * The first JSON-LD node that describes a product.
+   *
+   * A plain `Product` wins. Failing that, a `ProductGroup` is flattened:
+   * the group carries the name and the price sits on the first variant
+   * that has an offer. Zalando and other fashion shops publish this shape
+   * because one garment has many sizes, and without handling it the page
+   * yields no name and no price — which leaves the reflection with nothing
+   * concrete to say.
    *
    * @returns {Record<string, unknown> | null}
    */
   function jsonLdProduct() {
-    for (const node of jsonLdNodes()) {
-      const type = node['@type'];
-      const types = Array.isArray(type) ? type : [type];
-      if (types.some((t) => String(t).toLowerCase() === 'product')) return node;
-    }
-    return null;
+    const nodes = jsonLdNodes();
+
+    const product = nodes.find((node) => hasType(node, 'product'));
+    if (product) return product;
+
+    const group = nodes.find((node) => hasType(node, 'productgroup'));
+    if (!group) return null;
+
+    const variants = Array.isArray(group.hasVariant) ? group.hasVariant : [];
+    const priced = variants.find((variant) => variant && variant.offers);
+    return {
+      ...group,
+      name: group.name ?? priced?.name ?? null,
+      offers: group.offers ?? priced?.offers ?? null,
+    };
   }
 
   /**

@@ -174,11 +174,46 @@ ImpulseStop.adapters = (() => {
     return text ? text : null;
   }
 
+  /** Text that looks like an amount of money rather than prose. */
+  const CURRENCY_TEXT = /(kr|sek|:-|€|\$|£)/i;
+
+  /**
+   * The first price-looking text inside `selector`.
+   *
+   * Cart and checkout pages carry no product markup — no JSON-LD, no
+   * Open Graph, often no `h1` — so the amount has to be read off the page.
+   * Class names are hashed per deploy on most shops, so this scans a
+   * container the site names instead, and takes the first short string that
+   * reads as money. Short is the filter that matters: "650.00 SEK" counts,
+   * "Free shipping on orders over 229 kr" does not.
+   *
+   * Element nesting is not assumed, so a page rewritten by a translator
+   * (which wraps text nodes in extra elements) still works.
+   *
+   * @param {string | undefined} selector
+   * @returns {number | null}
+   */
+  function firstPriceIn(selector) {
+    if (!selector) return null;
+    const scope = document.querySelector(selector);
+    if (!scope) return null;
+
+    for (const element of scope.querySelectorAll('*')) {
+      const text = element.textContent?.replace(/\s+/g, ' ').trim();
+      if (!text || text.length > 30) continue;
+      if (!CURRENCY_TEXT.test(text)) continue;
+      const value = parsePrice(text);
+      if (value !== null) return value;
+    }
+    return null;
+  }
+
   /**
    * Best-effort product name and price. Every field may come back null —
    * extraction from real shops fails regularly and the app is built for it.
    *
-   * @param {{ nameSelector?: string, priceSelector?: string }} [hints]
+   * @param {{ nameSelector?: string, priceSelector?: string,
+   *            scopeSelector?: string }} [hints]
    * @returns {{ itemName: string | null, price: number | null,
    *             currency: string | null }}
    */
@@ -207,6 +242,8 @@ ImpulseStop.adapters = (() => {
       parsePrice(
         document.querySelector('[itemprop="price"]')?.getAttribute('content'),
       ) ??
+      // Last resort, for cart and checkout pages that carry no markup.
+      firstPriceIn(hints.scopeSelector) ??
       null;
 
     const currency =
@@ -233,8 +270,13 @@ ImpulseStop.adapters = (() => {
     {
       id: 'zalando',
       host: 'zalando.se',
-      // Zalando ships JSON-LD on product pages, so no selectors are needed.
+      // Product pages ship JSON-LD (as a ProductGroup) and need no
+      // selectors. The cart carries no markup at all, so it is scoped by
+      // the one stable hook on the page: Zalando's class names are hashed
+      // per deploy, but `cart-layout` is a test id and survives them.
       purchasePath: /(^|\/)(cart|checkout)(\/|$)/i,
+      scopeSelector: '[data-testid="cart-layout"]',
+      nameSelector: '[data-testid="cart-layout"] h3',
     },
     {
       id: 'amazon',

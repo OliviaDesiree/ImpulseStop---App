@@ -85,12 +85,29 @@ async function generateReflection(context) {
       TONE:
       ${selectedTone}
 
+      SUPPLIED FACTS (IMPORTANT):
+      The app has already calculated every figure you receive, on the
+      user's device. Fields such as hoursOfWork, budgetSharePercent,
+      categorySpentThisMonth, goalProgressPercent, goalRemaining and
+      goalShareOfRemainingPercent are finished results, not raw inputs.
+- Use them to make the questions concrete and personal.
+- Quote them as given. Never recalculate, re-round or combine them.
+- Never state a number that was not supplied to you. The app rejects
+        any answer containing one, and the user then sees a generic
+        fallback instead of your text.
+- The user's income, wage, budget, age, name and purchase history are
+        deliberately not sent. Do not ask for them and do not guess them.
+- goalTitle and goalWhy are the user's own words. Reflect them back
+        rather than inventing a motivation.
+- When a figure is absent, simply leave that angle out.
+
       CORE PRINCIPLES:
 - Never create guilt, pressure, shame or fear.
 - Never judge the user's purchasing habits.
 - Never assume that purchasing something is wrong.
 - Never ask yes/no questions.
-- Do not calculate or invent financial information.
+- Do not calculate or invent financial information: the figures you
+        were given are the only ones that exist.
 - Always write questions and suggestions in English.
 - Use the purchase context to personalize questions.
 - Use previous answers to make questions more relevant.

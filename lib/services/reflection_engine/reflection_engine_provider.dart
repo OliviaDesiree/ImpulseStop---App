@@ -19,8 +19,15 @@ final coachToneProvider = NotifierProvider<CoachToneNotifier, String>(
 );
 
 final reflectionEngineProvider = Provider<ReflectionEngine>((ref) {
-  final fallback = RuleBasedReflectionEngine(clock: ref.watch(clockProvider));
+  final clock = ref.watch(clockProvider);
+  final fallback = RuleBasedReflectionEngine(clock: clock);
   final tone = ref.watch(coachToneProvider);
 
-  return OpenAIReflectionEngine(fallback: fallback, tone: tone);
+  // The same clock as the fallback, so the month-to-date figure the model
+  // is told about is the one the user is shown.
+  return OpenAIReflectionEngine(
+    fallback: fallback,
+    tone: tone,
+    clock: clock,
+  );
 });

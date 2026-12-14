@@ -28,7 +28,7 @@ abstract final class DemoProducts {
     DemoProduct(
       id: 'denim-jacket',
       name: 'Oversized denim jacket',
-      price: 59.99,
+      price: 649,
       merchant: 'quickthreads.example',
       category: SpendingCategory.fashion,
       description: 'Limited drop. Only 3 left in your size!',
@@ -36,7 +36,7 @@ abstract final class DemoProducts {
     DemoProduct(
       id: 'sneakers',
       name: 'Platform sneakers',
-      price: 79,
+      price: 899,
       merchant: 'trendcart.example',
       category: SpendingCategory.fashion,
       description: 'Trending this week.',
@@ -44,7 +44,7 @@ abstract final class DemoProducts {
     DemoProduct(
       id: 'headphones',
       name: 'Noise-cancelling headphones',
-      price: 249,
+      price: 2699,
       merchant: 'gadgethub.example',
       category: SpendingCategory.electronics,
       description: 'New model, 40-hour battery.',
@@ -52,7 +52,7 @@ abstract final class DemoProducts {
     DemoProduct(
       id: 'smartwatch',
       name: 'Fitness smartwatch',
-      price: 179,
+      price: 1999,
       merchant: 'gadgethub.example',
       category: SpendingCategory.electronics,
       description: 'Flash sale ends in 2 hours.',
@@ -60,7 +60,7 @@ abstract final class DemoProducts {
     DemoProduct(
       id: 'textbook',
       name: 'Statistics textbook',
-      price: 42,
+      price: 459,
       merchant: 'campusbooks.example',
       category: SpendingCategory.other,
       description: 'Whitelisted for Lisa: no pause expected.',
@@ -68,7 +68,7 @@ abstract final class DemoProducts {
     DemoProduct(
       id: 'vitamins',
       name: 'Vitamin D, 90 tablets',
-      price: 12.5,
+      price: 139,
       merchant: 'pharmacy.example',
       category: SpendingCategory.other,
       description: 'Whitelisted for Bert: no pause expected.',

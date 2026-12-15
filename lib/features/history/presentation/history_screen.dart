@@ -20,7 +20,7 @@ class HistoryScreen extends ConsumerWidget {
     final stats = ref.watch(historyStatsProvider);
     final items = ref.watch(filteredHistoryProvider);
     final filter = ref.watch(historyFilterProvider);
-    final currency = ref.watch(profileProvider)?.currencyCode ?? 'EUR';
+    final currency = ref.watch(profileProvider)?.currencyCode ?? kDefaultCurrencyCode;
 
     return Scaffold(
       appBar: AppBar(title: const Text('History')),

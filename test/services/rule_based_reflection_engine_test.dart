@@ -14,6 +14,7 @@ void main() {
   const lisa = UserProfile(
     name: 'Lisa',
     age: 20,
+    currencyCode: 'SEK',
     monthlyIncome: 950,
     monthlyBudget: 220,
     hourlyWage: 12,
@@ -121,9 +122,9 @@ void main() {
 
       final steps = await build(history: history, considering: item(price: 60));
       final step = stepOf<InsightStep>(steps, 'category-spend');
-      expect(step.highlight, '€50.50');
-      expect(step.message, contains('€50.50'));
-      expect(step.message, contains('Including this, it would be €110.50'));
+      expect(step.highlight, '50.50 kr');
+      expect(step.message, contains('50.50 kr'));
+      expect(step.message, contains('Including this, it would be 110.50 kr'));
     });
 
     test('phrases an empty month neutrally', () async {
@@ -144,7 +145,7 @@ void main() {
       final step = stepOf<InsightStep>(steps, 'top-goal');
       expect(step.message, contains('Interrail trip'));
       expect(step.highlight, '25%');
-      expect(step.message, contains('10% of the €750 still to go'));
+      expect(step.message, contains('10% of the 750 kr still to go'));
     });
 
     test('uses only the first goal', () async {

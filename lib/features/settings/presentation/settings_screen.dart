@@ -69,8 +69,8 @@ class SettingsScreen extends ConsumerWidget {
                             context,
                             title: 'Monthly income',
                             initial: profile.monthlyIncome,
-                            max: 8000,
-                            divisions: 160,
+                            max: 60000,
+                            divisions: 120, // 500 kr steps
                             format: money,
                           );
                           if (v != null) {
@@ -115,8 +115,8 @@ class SettingsScreen extends ConsumerWidget {
                             context,
                             title: 'Hourly wage',
                             initial: profile.hourlyWage,
-                            max: 80,
-                            divisions: 160,
+                            max: 800,
+                            divisions: 160, // 5 kr steps
                             format: (v) =>
                                 v == 0 ? 'Not applicable' : '${money(v)}/h',
                           );

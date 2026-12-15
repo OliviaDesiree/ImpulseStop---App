@@ -11,7 +11,7 @@ class ConsiderationTile extends StatelessWidget {
   const ConsiderationTile({
     required this.consideration,
     super.key,
-    this.currencyCode = 'EUR',
+    this.currencyCode = kDefaultCurrencyCode,
     this.trailing,
     this.onTap,
   });

@@ -14,6 +14,7 @@ void main() {
   const lisa = UserProfile(
     name: 'Lisa',
     age: 20,
+    currencyCode: 'SEK',
     monthlyIncome: 950,
     monthlyBudget: 220,
     hourlyWage: 12,

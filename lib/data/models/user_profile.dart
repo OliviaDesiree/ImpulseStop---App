@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:impulse_stop/core/format/money.dart';
 import 'package:impulse_stop/data/models/goal.dart';
 import 'package:impulse_stop/data/models/spending_category.dart';
 
@@ -14,7 +15,7 @@ class UserProfile {
     required this.categoryRanking,
     required this.goals,
     this.age,
-    this.currencyCode = 'EUR',
+    this.currencyCode = kDefaultCurrencyCode,
     this.coachTone = 'calm',
   });
 
@@ -32,7 +33,7 @@ class UserProfile {
       for (final goal in json['goals']! as List<Object?>)
         Goal.fromJson(goal! as Map<String, Object?>),
     ],
-    currencyCode: json['currencyCode'] as String? ?? 'EUR',
+    currencyCode: json['currencyCode'] as String? ?? kDefaultCurrencyCode,
     coachTone: json['coachTone'] as String? ?? 'calm',
   );
 

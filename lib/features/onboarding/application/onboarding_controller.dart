@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:impulse_stop/core/format/money.dart';
 import 'package:impulse_stop/core/util/clock.dart';
 import 'package:impulse_stop/core/util/ids.dart';
 import 'package:impulse_stop/data/data_providers.dart';
@@ -27,12 +28,13 @@ class OnboardingDraft {
   const OnboardingDraft({
     this.stepIndex = 0,
     this.name = '',
-    this.monthlyIncome = 1200,
-    this.monthlyBudget = 250,
+    this.monthlyIncome = 18000,
+    this.monthlyBudget = 3000,
     this.ranking = SpendingCategory.values,
     this.goalTitle = '',
-    this.goalTarget = 500,
+    this.goalTarget = 10000,
     this.hourlyWage = 0,
+    this.currencyCode = kDefaultCurrencyCode,
     this.coachTone = 'calm',
   });
 
@@ -44,6 +46,7 @@ class OnboardingDraft {
   final String goalTitle;
   final double goalTarget;
   final double hourlyWage;
+  final String currencyCode;
   final String coachTone;
 
   OnboardingStep get step => OnboardingStep.values[stepIndex];
@@ -61,6 +64,7 @@ class OnboardingDraft {
     monthlyBudget: min(monthlyBudget, monthlyIncome),
     hourlyWage: hourlyWage,
     categoryRanking: ranking,
+    currencyCode: currencyCode,
     goals: [
       if (goalTitle.trim().isNotEmpty)
         Goal(id: newId(), title: goalTitle.trim(), targetAmount: goalTarget),
@@ -77,6 +81,7 @@ class OnboardingDraft {
     String? goalTitle,
     double? goalTarget,
     double? hourlyWage,
+    String? currencyCode,
     String? coachTone,
   }) => OnboardingDraft(
     stepIndex: stepIndex ?? this.stepIndex,
@@ -87,6 +92,7 @@ class OnboardingDraft {
     goalTitle: goalTitle ?? this.goalTitle,
     goalTarget: goalTarget ?? this.goalTarget,
     hourlyWage: hourlyWage ?? this.hourlyWage,
+    currencyCode: currencyCode ?? this.currencyCode,
     coachTone: coachTone ?? this.coachTone,
   );
 }
@@ -122,6 +128,8 @@ class OnboardingController extends Notifier<OnboardingDraft> {
   void setGoalTarget(double value) => state = state.copyWith(goalTarget: value);
 
   void setHourlyWage(double value) => state = state.copyWith(hourlyWage: value);
+
+  void setCurrency(String value) => state = state.copyWith(currencyCode: value);
 
   void setCoachTone(String value) => state = state.copyWith(coachTone: value);
 

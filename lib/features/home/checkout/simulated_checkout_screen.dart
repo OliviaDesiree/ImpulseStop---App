@@ -137,7 +137,9 @@ class _ProductCard extends StatelessWidget {
             ),
             Text(product.name ?? '???', style: text.headlineSmall),
             Text(
-              product.price == null ? '€ ??' : formatMoney(product.price!),
+              product.price == null
+                  ? 'Price unreadable'
+                  : formatMoney(product.price!),
               style: text.titleLarge,
             ),
             Text(product.description),

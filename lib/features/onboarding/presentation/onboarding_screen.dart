@@ -100,7 +100,7 @@ class _StepBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(onboardingControllerProvider);
     final c = ref.read(onboardingControllerProvider.notifier);
-    String money(double v) => formatMoney(v);
+    String money(double v) => formatMoney(v, currencyCode: draft.currencyCode);
 
     // TODO(design): illustrations per step; friendlier copy from the UX team.
     return switch (step) {
@@ -148,8 +148,8 @@ class _StepBody extends ConsumerWidget {
             label: 'Income',
             value: draft.monthlyIncome,
             min: 0,
-            max: 8000,
-            divisions: 160,
+            max: 60000,
+            divisions: 120, // 500 kr steps
             format: money,
             onChanged: c.setIncome,
           ),
@@ -165,7 +165,7 @@ class _StepBody extends ConsumerWidget {
             label: 'Monthly budget',
             value: draft.monthlyBudget,
             min: 0,
-            max: draft.monthlyIncome > 0 ? draft.monthlyIncome : 50,
+            max: draft.monthlyIncome > 0 ? draft.monthlyIncome : 1000,
             format: money,
             onChanged: c.setBudget,
             helper: draft.monthlyIncome > 0
@@ -208,9 +208,9 @@ class _StepBody extends ConsumerWidget {
           LabeledSlider(
             label: 'Target amount',
             value: draft.goalTarget,
-            min: 50,
-            max: 10000,
-            divisions: 199,
+            min: 500,
+            max: 100000,
+            divisions: 199, // ~500 kr steps
             format: money,
             onChanged: c.setGoalTarget,
           ),
@@ -226,8 +226,8 @@ class _StepBody extends ConsumerWidget {
             label: 'Per hour',
             value: draft.hourlyWage,
             min: 0,
-            max: 80,
-            divisions: 160,
+            max: 800,
+            divisions: 160, // 5 kr steps
             format: (v) => v == 0 ? 'Not applicable' : '${money(v)}/h',
             onChanged: c.setHourlyWage,
           ),

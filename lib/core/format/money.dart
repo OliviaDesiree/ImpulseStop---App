@@ -1,8 +1,21 @@
 /// Minimal, dependency-free money formatting.
+library;
+
+/// The currency a profile gets when nothing else says otherwise.
+///
+/// ImpulseStop is built for a Swedish user base, so this is SEK. Every
+/// default and fallback in the app must reference this constant rather than
+/// repeating a literal, so there is exactly one place to change.
+const String kDefaultCurrencyCode = 'SEK';
+
+/// Formats [amount] in [currencyCode], defaulting to [kDefaultCurrencyCode].
 ///
 /// TODO(i18n): switch to `intl`'s NumberFormat.currency once the app is
 /// localised; this is enough for the skeleton and the demo personas.
-String formatMoney(double amount, {String currencyCode = 'EUR'}) {
+String formatMoney(
+  double amount, {
+  String currencyCode = kDefaultCurrencyCode,
+}) {
   final rounded = amount.roundToDouble() == amount
       ? amount.toStringAsFixed(0)
       : amount.toStringAsFixed(2);

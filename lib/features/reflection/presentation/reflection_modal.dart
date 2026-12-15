@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:impulse_stop/core/format/money.dart';
 import 'package:impulse_stop/core/layout/breakpoints.dart';
 import 'package:impulse_stop/core/router/app_routes.dart';
 import 'package:impulse_stop/core/widgets/visuals.dart';
+import 'package:impulse_stop/data/data_providers.dart';
+import 'package:impulse_stop/data/models/purchase_consideration.dart';
 import 'package:impulse_stop/data/models/reflection_outcome.dart';
+import 'package:impulse_stop/features/reflection/application/goal_credit.dart';
 import 'package:impulse_stop/features/reflection/application/reflection_flow_controller.dart';
 import 'package:impulse_stop/services/reflection_engine/reflection_step.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,6 +70,63 @@ class ReflectionFlowView extends ConsumerWidget {
     }
   }
 
+  /// Records [outcome], then — only for a let-go with a known price — asks
+  /// whether to put that amount toward the top goal, before closing.
+  Future<void> _decide(
+    BuildContext context,
+    WidgetRef ref, {
+    required ReflectionFlowController controller,
+    required ReflectionOutcome outcome,
+    required PurchaseConsideration item,
+  }) async {
+    await controller.finish(outcome);
+    if (!context.mounted) return;
+    await _offerGoalCredit(context, ref, outcome: outcome, item: item);
+    if (!context.mounted) return;
+    _close(context);
+  }
+
+  Future<void> _offerGoalCredit(
+    BuildContext context,
+    WidgetRef ref, {
+    required ReflectionOutcome outcome,
+    required PurchaseConsideration item,
+  }) async {
+    if (outcome != ReflectionOutcome.skipped || !item.hasPrice) return;
+    final profile = ref.read(profileProvider);
+    final goal = profile?.topGoal;
+    if (profile == null || goal == null) return;
+    final price = item.price!;
+    final amount = formatMoney(price, currencyCode: profile.currencyCode);
+
+    final credit = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const Key('goal-credit-dialog'),
+        title: Text('That is $amount you kept'),
+        content: Text(
+          'Put it toward ${goal.title}?\n\n'
+          "ImpulseStop can't move real money — this records it against "
+          'your goal so you can see it add up.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            key: const Key('goal-credit-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Add to goal'),
+          ),
+        ],
+      ),
+    );
+    if (credit ?? false) {
+      await ref.read(goalCreditProvider).addToTopGoal(price);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = reflectionFlowProvider(triggerId);
@@ -119,10 +180,15 @@ class ReflectionFlowView extends ConsumerWidget {
                             step: step,
                             state: state,
                             controller: controller,
-                            onOutcome: (outcome) {
-                              unawaited(controller.finish(outcome));
-                              _close(context);
-                            },
+                            onOutcome: (outcome) => unawaited(
+                              _decide(
+                                context,
+                                ref,
+                                controller: controller,
+                                outcome: outcome,
+                                item: state.item,
+                              ),
+                            ),
                           ),
                         ),
                 ),

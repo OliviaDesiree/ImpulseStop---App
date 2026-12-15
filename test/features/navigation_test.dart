@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/models.dart';
@@ -153,12 +154,58 @@ void main() {
       }
 
       await tester.tapAndSettle(find.byKey(const Key('outcome-skipped')));
+
+      // Letting go offers to put the amount toward the top goal.
+      expect(find.byKey(const Key('goal-credit-dialog')), findsOneWidget);
+      await tester.tapAndSettle(find.text('Not now'));
+
       expect(find.byType(ReflectionDialog), findsNothing);
       expect(find.byType(SimulatedCheckoutScreen), findsOneWidget);
       expect(find.text('Okay, nothing was bought.'), findsOneWidget);
 
       await tester.tapAndSettle(find.text('History'));
       expect(find.text('Let go'), findsWidgets);
+    });
+
+    testWidgets('letting go can be added to the top goal', (tester) async {
+      await openCheckout(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SimulatedCheckoutScreen)),
+      );
+      final before = container.read(profileProvider)!.topGoal!;
+
+      await tester.tapAndSettle(find.byKey(const Key('buy-button')));
+      while (find
+          .byKey(const Key('reflection-continue'))
+          .evaluate()
+          .isNotEmpty) {
+        await tester.tapAndSettle(find.byKey(const Key('reflection-continue')));
+      }
+      await tester.tapAndSettle(find.byKey(const Key('outcome-skipped')));
+      await tester.tapAndSettle(find.byKey(const Key('goal-credit-confirm')));
+
+      final after = container.read(profileProvider)!.topGoal!;
+      expect(after.savedAmount, before.savedAmount + 649);
+      expect(after.id, before.id, reason: 'top goal must not be reordered');
+
+      // The home card reflects it without a reload.
+      await tester.tapAndSettle(find.text('Home'));
+      expect(find.textContaining('4549 kr'), findsWidgets);
+    });
+
+    testWidgets('buying never offers a goal credit', (tester) async {
+      await openCheckout(tester);
+      await tester.tapAndSettle(find.byKey(const Key('buy-button')));
+      while (find
+          .byKey(const Key('reflection-continue'))
+          .evaluate()
+          .isNotEmpty) {
+        await tester.tapAndSettle(find.byKey(const Key('reflection-continue')));
+      }
+      await tester.tapAndSettle(find.byKey(const Key('outcome-bought')));
+
+      expect(find.byKey(const Key('goal-credit-dialog')), findsNothing);
+      expect(find.byType(ReflectionDialog), findsNothing);
     });
 
     testWidgets('closing the modal records "decide later"', (tester) async {

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:impulse_stop/core/format/money.dart';
+
 /// A savings goal. The first goal in [UserProfile.goals] is the user's
 /// "top goal" and is what the reflection engine refers to.
 @immutable
@@ -15,8 +17,12 @@ class Goal {
   factory Goal.fromJson(Map<String, Object?> json) => Goal(
     id: json['id']! as String,
     title: json['title']! as String,
-    targetAmount: (json['targetAmount']! as num).toDouble(),
-    savedAmount: (json['savedAmount'] as num?)?.toDouble() ?? 0,
+    targetAmount: roundToWholeUnit(
+      (json['targetAmount']! as num).toDouble(),
+    ),
+    savedAmount: roundToWholeUnit(
+      (json['savedAmount'] as num?)?.toDouble() ?? 0,
+    ),
     why: json['why'] as String?,
   );
 

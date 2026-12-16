@@ -22,9 +22,11 @@ class UserProfile {
   factory UserProfile.fromJson(Map<String, Object?> json) => UserProfile(
     name: json['name']! as String,
     age: json['age'] as int?,
-    monthlyIncome: (json['monthlyIncome']! as num).toDouble(),
-    monthlyBudget: (json['monthlyBudget']! as num).toDouble(),
-    hourlyWage: (json['hourlyWage']! as num).toDouble(),
+    // roundToWholeUnit also repairs profiles saved before the sliders
+    // snapped, so an old 2843.287 budget stops showing decimals.
+    monthlyIncome: roundToWholeUnit((json['monthlyIncome']! as num).toDouble()),
+    monthlyBudget: roundToWholeUnit((json['monthlyBudget']! as num).toDouble()),
+    hourlyWage: roundToWholeUnit((json['hourlyWage']! as num).toDouble()),
     categoryRanking: [
       for (final name in json['categoryRanking']! as List<Object?>)
         ?SpendingCategory.tryParse(name),

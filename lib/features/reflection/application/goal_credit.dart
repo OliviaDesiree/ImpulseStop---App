@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:impulse_stop/core/format/money.dart';
 import 'package:impulse_stop/data/data_providers.dart';
 import 'package:impulse_stop/data/models/models.dart';
 
@@ -23,7 +24,11 @@ class GoalCredit {
     final profile = repo.current;
     final goal = profile?.topGoal;
     if (profile == null || goal == null) return;
-    final credited = goal.copyWith(savedAmount: goal.savedAmount + amount);
+    // Goals are kept in whole kronor: a price with öre in it would
+    // otherwise leave a fractional balance on the goal bar.
+    final credited = goal.copyWith(
+      savedAmount: roundToWholeUnit(goal.savedAmount + amount),
+    );
     await repo.save(
       profile.copyWith(
         goals: [

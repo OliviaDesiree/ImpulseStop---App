@@ -1,3 +1,4 @@
+import 'package:impulse_stop/core/format/money.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A slider with a label and a live, formatted value. Used instead of typed
@@ -14,6 +15,7 @@ class LabeledSlider extends StatelessWidget {
     super.key,
     this.divisions,
     this.helper,
+    this.snapToWholeUnits = true,
   });
 
   final String label;
@@ -25,10 +27,23 @@ class LabeledSlider extends StatelessWidget {
   final ValueChanged<double> onChanged;
   final String? helper;
 
+  /// Report (and display) whole currency units only.
+  ///
+  /// A `Slider` without [divisions] is continuous, so dragging it produces
+  /// values like 2843.287. Those get stored verbatim and then show up as
+  /// "2843.29 kr" wherever the amount is displayed. Every slider in the app
+  /// edits money, so snapping is the default; pass `false` for a slider that
+  /// edits something genuinely fractional.
+  final bool snapToWholeUnits;
+
+  double _snap(double value) => snapToWholeUnits
+      ? roundToWholeUnit(value).clamp(min, max)
+      : value;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final clamped = value.clamp(min, max);
+    final clamped = _snap(value.clamp(min, max));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -49,8 +64,8 @@ class LabeledSlider extends StatelessWidget {
           max: max,
           divisions: divisions,
           label: format(clamped),
-          semanticFormatterCallback: format,
-          onChanged: onChanged,
+          semanticFormatterCallback: (v) => format(_snap(v)),
+          onChanged: (v) => onChanged(_snap(v)),
         ),
         if (helper != null) Text(helper!, style: theme.textTheme.bodySmall),
       ],
